@@ -55,6 +55,13 @@ Full-stack digital marketing + web/app dev + SEO for B2B, SaaS, real estate, hea
 - **Resend email hardening**: both admin notification and lead auto-reply now run via `BackgroundTasks` (non-blocking POST /api/leads); notify recipient switched to `admin@leadtroopers.com` (from `.env` `LEAD_NOTIFY_TO`)
 - **Backend tests: 12/12 pass · Frontend: 100%**
 
+## Iteration 5 (2026-07-14) — Backend refactor + Newsletter + WhatsApp
+- **server.py 533 → ~40 lines** — split into `config.py`, `db.py`, `models.py`, `security.py`, `rate_limit.py`, `email_service.py`, `utils.py`, `seed.py`, `routers/{health,leads,blog,case_studies,admin,newsletter}.py`
+- **Newsletter subscribe**: `POST /api/newsletter/subscribe` (honeypot, rate-limit, idempotent duplicate, background welcome email), `GET/DELETE /api/admin/newsletter/subscribers`
+- **Frontend NewsletterForm** component (compact + stacked variants) added to Footer, `/blog` sidebar, and new `/newsletter` page
+- **Calendly → WhatsApp**: `/contact` now uses a WhatsApp deep-link CTA (`wa.me/919594260575?text=…`) instead of Calendly iframe; PostHog `contact_whatsapp_click` event fires
+- **Tests: 30/30 backend, 100% frontend, 0 console errors**
+
 ## Prioritized backlog
 ### P1
 - Replace placeholder Calendly URL (`https://calendly.com/leadtroopers`) with the client's real link in `ContactPage.jsx`
