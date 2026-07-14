@@ -1,4 +1,4 @@
-import { Target, Radar, LineChart, Globe, Smartphone, MapPin, Layout, Mail, Search } from "lucide-react";
+import { Target, Users, Briefcase, Globe, Smartphone, MapPin, Layout, Mail, Search } from "lucide-react";
 
 export const SERVICES = [
   {
@@ -62,7 +62,7 @@ export const SERVICES = [
   },
   {
     slug: "facebook-ads",
-    icon: Radar,
+    icon: Users,
     code: "02",
     title: "Meta / Facebook Ads",
     short: "Social media lead generation across Facebook & Instagram.",
@@ -121,7 +121,7 @@ export const SERVICES = [
   },
   {
     slug: "linkedin-ads",
-    icon: Radar,
+    icon: Briefcase,
     code: "03",
     title: "LinkedIn Lead Generation",
     short: "B2B prospecting at scale via LinkedIn Ads + Sales Nav.",
