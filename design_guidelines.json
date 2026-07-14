@@ -1,0 +1,150 @@
+{
+  "theme": {
+    "mode": "dark",
+    "description": "Dark-first premium marketing and dashboard hybrid.",
+    "archetype": "LUXURY & SWISS HYBRID",
+    "vibe": "Bold, military-precision, data-driven, trustworthy, premium personality - NOT aggressive - confident and authoritative. Award-worthy Awwwards Site-of-the-Day level."
+  },
+  "typography": {
+    "headings": {
+      "family": "Cabinet Grotesk",
+      "weights": ["800", "900"],
+      "classes": "font-sans tracking-tight",
+      "import_url": "https://api.fontshare.com/v2/css?f[]=cabinet-grotesk@800,900&display=swap",
+      "strategy": "Massive, authoritative, tight letter-spacing. Use line-by-line masked reveal animations for hero text."
+    },
+    "body": {
+      "family": "Manrope",
+      "weights": ["400", "500", "600"],
+      "classes": "font-sans leading-relaxed tracking-wide",
+      "import_url": "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&display=swap",
+      "strategy": "Highly legible, geometric body copy that feels technical yet approachable."
+    },
+    "accents": {
+      "family": "IBM Plex Mono",
+      "classes": "font-mono uppercase tracking-[0.2em] text-xs",
+      "import_url": "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&display=swap",
+      "strategy": "Used for overlines, labels, and the numbered manifesto chapters. Gives the 'data-driven / military-precision' feel."
+    }
+  },
+  "colors": {
+    "background": {
+      "primary": "#0A1628",
+      "gradient_hero": "bg-gradient-to-b from-[#0A1628] to-[#1E3A5F]",
+      "card": "rgba(255, 255, 255, 0.03)"
+    },
+    "accent": {
+      "primary": "#F5A623",
+      "hover": "#FFB800",
+      "success": "#00D4AA"
+    },
+    "text": {
+      "primary": "#F8F9FC",
+      "secondary": "#9CA3AF",
+      "muted": "#6B7280",
+      "dark_on_light": "#1A1A2E"
+    },
+    "rules": [
+      "CRITICAL: User provided #1A1A2E as Text Primary but background is #0A1628. This fails WCAG accessibility entirely. Forced Text Primary to Off-White (#F8F9FC) for dark mode sections.",
+      "Never use pure transparent backgrounds over images. Use backdrop-blur with a minimum 10% opacity white/navy tint.",
+      "Teal (#00D4AA) is strictly reserved for 'success' states, 'Claimed' animations, and trust verification markers."
+    ]
+  },
+  "visual_enhancers": {
+    "surfaces": {
+      "glassmorphism": "backdrop-blur-xl bg-white/5 border border-white/10 shadow-[0_8px_32px_rgba(0,0,0,0.3)]",
+      "solid": "bg-[#1E3A5F]/50 border border-white/5",
+      "glow": "shadow-[0_0_30px_rgba(245,166,35,0.15)]"
+    },
+    "borders": "1px solid border-white/10. Active states use border-[#F5A623]/50.",
+    "hover_effects": "Magnetic hover on buttons (framer-motion useMotionValue). 3D tilt effect on service cards via perspective transforms."
+  },
+  "motion_and_interactions": {
+    "scroll": "MANDATORY: Use `lenis` for smooth momentum scrolling. It gives the site premium weight.",
+    "hero_reveal": "Masked line-by-line staggered reveal for the H1 using Framer Motion. Apply text scramble effect (custom React hook) to the tagline.",
+    "entrance": "Staggered fade-up (y: 40, opacity: 0 -> 1) for all section children when they enter viewport (framer-motion `whileInView`).",
+    "stats_counters": "Use `framer-motion` `useSpring` and `useTransform` or a library like `react-countup` triggered on scroll.",
+    "marquee": "Use `react-fast-marquee`. One slow editorial marquee for 'Trusted by 200+' logos, another for Testimonials.",
+    "badges": "Google Partner, Meta Business Partner, Shopify Partner should have a pulsing Teal 'Claimed' tick or outline."
+  },
+  "libraries": {
+    "3d": {
+      "recommended": ["@react-three/fiber", "@react-three/drei", "three"],
+      "usage": "Hero section only. `<Canvas>` with `<Float>` wrapping geometric meshes (Sphere, TorusKnot) with meshPhysicalMaterial (amber/navy tint, transmission for glass effect). Use `<Sparkles>` for floating particles/dust."
+    },
+    "animation": {
+      "recommended": ["framer-motion", "gsap", "@studio-freight/react-lenis"],
+      "usage": "GSAP ScrollTrigger for pin/parallax if needed, Framer Motion for UI state and magnetic buttons."
+    },
+    "ui": {
+      "recommended": ["lucide-react", "react-icons", "clsx", "tailwind-merge"],
+      "usage": "Use react-icons/si for client logos (SiGoogle, SiMeta, SiShopify). Lucide for UI icons."
+    }
+  },
+  "layouts": {
+    "spacing": "Generous. Use `py-24 lg:py-32` for sections. `gap-8` to `gap-16` for grids.",
+    "hero": "100vh full bleed. 3D Canvas absolute positioned as background. Content layered on top (`z-10`) with large kinetic typography.",
+    "services": "Grid layout (`grid-cols-1 md:grid-cols-2 lg:grid-cols-3`). Use 3D tilt cards.",
+    "manifesto": "Numbered timeline. Large mono numbers (`text-8xl opacity-10 absolute -left-4 -top-8`) acting as background to the step content.",
+    "case_studies": "Bento Grid strategy. 1 large featured case study spanning 2 columns, others 1 column.",
+    "admin": "High density grid. Sidebar nav + topbar. Dark mode admin panel using shadcn tables/cards. Use #0A1628 background to match brand."
+  },
+  "media": {
+    "image_urls": {
+      "case_study_healthcare": {
+        "url": "https://images.unsplash.com/photo-1758691461990-03b49d969495?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2NzR8MHwxfHNlYXJjaHwzfHxoZWFsdGhjYXJlJTIwbWVkaWNhbCUyMGNsaW5pY3xlbnwwfHx8fDE3ODQwMTc2NTV8MA&ixlib=rb-4.1.0&q=85",
+        "description": "Doctor writing on chart, to be used for the Lilawati Diagnostics case study."
+      },
+      "services_analytics": {
+        "url": "https://images.pexels.com/photos/577210/pexels-photo-577210.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+        "description": "Laptop showcasing data analytics - for SEO/CRM services or Admin preview."
+      },
+      "team_about": {
+        "url": "https://images.unsplash.com/photo-1557804506-669a67965ba0?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NTYxODh8MHwxfHNlYXJjaHwzfHxkaWdpdGFsJTIwbWFya2V0aW5nJTIwdGVhbXxlbnwwfHx8fDE3ODQwMTc2NTZ8MA&ixlib=rb-4.1.0&q=85",
+        "description": "Digital marketing team working - for About Us / Why Us section."
+      }
+    },
+    "treatment": "Images must have high contrast and feel deliberate. Apply a subtle 'spotlight' effect (radial-gradient overlay) or clipped frames (sharp corners or specific border-radius). Use `grayscale` transition to color on hover for team/case studies."
+  },
+  "components": [
+    {
+      "name": "MagneticButton",
+      "instruction": "Wrap the main CTA in a framer-motion component that tracks mouse coordinates (onMouseMove) and slightly translates x/y. Use Electric Amber bg with dark text."
+    },
+    {
+      "name": "GlassCard",
+      "instruction": "For Services and Stats. Must have `backdrop-blur-xl bg-white/5 border border-white/10`. Add a subtle inner glow effect on hover using pseudo elements."
+    },
+    {
+      "name": "NumberedTimelineItem",
+      "instruction": "For How it works/Manifesto. Parent relative, h3 bold, absolute massive text-9xl transparent stroke text for the number behind the content."
+    },
+    {
+      "name": "FloatingWhatsApp",
+      "instruction": "Fixed bottom-right, z-50. Link to `wa.me/919594260575`. Add a continuous slow pulse animation ring in Accent Teal (#00D4AA)."
+    }
+  ],
+  "accessibility": [
+    "Ensure input fields in the Contact form have clear focus rings (`focus:ring-2 focus:ring-[#F5A623]`).",
+    "All interactive elements MUST include `data-testid` (e.g. `data-testid=\"hero-cta-button\"`).",
+    "Add `aria-label` to social links, marquee logos, and the WhatsApp floating button."
+  ],
+  "instructions_to_main_agent": [
+    "Install required dependencies: `yarn add framer-motion @react-three/fiber @react-three/drei three @studio-freight/react-lenis react-fast-marquee react-icons lucide-react`",
+    "Create the 3D Hero first. Use standard Three.js primitives (TorusKnot, Icosahedron) with `MeshPhysicalMaterial` (transmission: 1, roughness: 0.2) to simulate glass/amber, suspended in `<Float>` with `<Sparkles>`.",
+    "Implement Lenis smooth scrolling at the top level of the App.",
+    "Build the multi-page routing using react-router-dom. Pages: /, /about, /services, /case-studies, /contact, /healthcare-leads, /blog, /admin.",
+    "For the Admin dashboard, use a dense, technical layout with Shadcn components styled to dark mode. No transparent cards in admin.",
+    "Ensure the hero gradient `from-[#0A1628] to-[#1E3A5F]` looks seamless with the canvas.",
+    "Implement the masked line-by-line text reveal: split H1 text into lines, wrap each line in overflow-hidden div, animate child y from 100% to 0%."
+  ],
+  "UNIVERSAL_GUIDELINES_FOR_MAIN_AGENT": [
+    "Avoid generic centered layouts, simplistic gradients, and uniform styling.",
+    "Create depth through layered design elements with z-index hierarchy.",
+    "Use glass-morphism effects with backdrop filters (12-24px blur) where appropriate.",
+    "You MUST NOT apply universal transition. Eg: `transition: all`. This results in breaking transforms. Always add transitions for specific interactive elements.",
+    "You MUST NOT center align the app container, ie do not add `.App { text-align: center; }`.",
+    "NEVER use placeholder URLs (via.placeholder.com). Use the provided image_urls.",
+    "Every interaction needs micro-animations - hover states, transitions. Static = dead."
+  ]
+}
