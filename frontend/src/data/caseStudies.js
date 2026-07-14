@@ -132,6 +132,42 @@ export const CASE_STUDIES = [
     },
   },
   {
+    slug: "roy-enterprises",
+    industry: "Home Services",
+    client: "Roy Enterprises",
+    hero_image: "https://images.pexels.com/photos/577210/pexels-photo-577210.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+    headline: "Doorstep AC & Appliance Service Engine",
+    kpis: [
+      { v: 6, s: "", l: "Appliance categories served" },
+      { v: 24, s: "/7", l: "Booking availability" },
+      { v: 1, s: " day", l: "Avg. response time" },
+      { v: 4.8, s: "/5", l: "Customer satisfaction" },
+    ],
+    challenge: "Roy Enterprises offers AC repair, installation, gas refilling, deep cleaning, plus fridge, washing machine and microwave repair with annual maintenance contracts. Demand is intent-driven — customers only search when something breaks — but they were invisible for 'AC service near me' and depended on JustDial referrals that charge commission on every lead.",
+    strategy: [
+      ["01", "Service-Split Landing Page", "Rebuilt royenterprises.in around 6 clear service verticals — AC repair, AC installation, gas refilling, deep cleaning, fridge & washing machine repair, and AMC — each with its own hero and one-tap call/WhatsApp CTA."],
+      ["02", "Intent-Based Google Ads", "Bid only on high-intent searches: 'AC repair near me', 'AC gas refilling <area>', 'washing machine repair', 'fridge not cooling'. Skipped generic brand terms that don't convert."],
+      ["03", "Local SEO Foundation", "Google Business Profile optimisation + review generation loop after every service call. Consistent NAP across 20+ India directories."],
+      ["04", "AMC Retention Loop", "Post-service SMS/WhatsApp flow pitching Annual Maintenance Contracts — turning one-off repair jobs into recurring revenue."],
+    ],
+    results: "Roy Enterprises now runs on a doorstep-first booking engine — 6 appliance categories, 24/7 booking, next-day response — with AMC upsells converting a growing share of one-time repairs into annual contracts.",
+    testimonial: {
+      q: "Fast, reliable, and priced fairly. Roy Enterprises has become our go-to for every appliance issue at home — and now our whole society's.",
+      n: "Homeowner, Mumbai",
+    },
+    contact: {
+      address: "Doorstep service across Mumbai · royenterprises.in",
+      phone: "Call or WhatsApp for booking",
+      hours: "24/7 booking · same/next-day service",
+    },
+    tests: [
+      { n: "AC Repair", p: "Doorstep", off: "Same day" },
+      { n: "AC Installation", p: "Doorstep", off: "Next day" },
+      { n: "Gas Refilling", p: "Doorstep", off: "Same day" },
+      { n: "Fridge & Washing Machine", p: "Doorstep", off: "24h" },
+    ],
+  },
+  {
     slug: "techflow-saas",
     industry: "SaaS",
     client: "TechFlow Solutions",
