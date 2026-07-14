@@ -1,56 +1,60 @@
-import { useEffect } from "react";
 import "@/App.css";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-import axios from "axios";
-import { HOME } from "@/constants/testIds";
+import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
+import { useEffect } from "react";
+import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
+import FloatingWhatsApp from "@/components/FloatingWhatsApp";
+import MobileStickyCta from "@/components/MobileStickyCta";
+import SmoothScroll from "@/components/SmoothScroll";
+import HomePage from "@/pages/HomePage";
+import AboutPage from "@/pages/AboutPage";
+import ServicesPage from "@/pages/ServicesPage";
+import CaseStudiesPage from "@/pages/CaseStudiesPage";
+import HealthcareLeadsPage from "@/pages/HealthcareLeadsPage";
+import BlogPage from "@/pages/BlogPage";
+import ContactPage from "@/pages/ContactPage";
+import AdminPage from "@/pages/AdminPage";
 
-const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
-const API = `${BACKEND_URL}/api`;
+function ScrollToTop() {
+  const { pathname } = useLocation();
+  useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
+  return null;
+}
 
-const Home = () => {
-  const helloWorldApi = async () => {
-    try {
-      const response = await axios.get(`${API}/`);
-      console.log(response.data.message);
-    } catch (e) {
-      console.error(e, `errored out requesting / api`);
-    }
-  };
-
-  useEffect(() => {
-    helloWorldApi();
-  }, []);
-
+function Shell({ children, hideChrome }) {
   return (
-    <div>
-      <header className="App-header">
-        <a
-          data-testid={HOME.emergentLink}
-          className="App-link"
-          href="https://emergent.sh"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <img src="https://avatars.githubusercontent.com/in/1201222?s=120&u=2686cf91179bbafbc7a71bfbc43004cf9ae1acea&v=4" />
-        </a>
-        <p className="mt-5">Building something incredible ~!</p>
-      </header>
-    </div>
+    <>
+      {!hideChrome && <Navbar />}
+      <main>{children}</main>
+      {!hideChrome && <Footer />}
+      {!hideChrome && <FloatingWhatsApp />}
+      {!hideChrome && <MobileStickyCta />}
+      <div className="grain" aria-hidden />
+    </>
   );
-};
+}
 
-function App() {
+function Layout({ hideChrome, children }) {
+  return <Shell hideChrome={hideChrome}>{children}</Shell>;
+}
+
+export default function App() {
   return (
     <div className="App">
       <BrowserRouter>
+        <SmoothScroll />
+        <ScrollToTop />
         <Routes>
-          <Route path="/" element={<Home />}>
-            <Route index element={<Home />} />
-          </Route>
+          <Route path="/" element={<Layout><HomePage /></Layout>} />
+          <Route path="/about" element={<Layout><AboutPage /></Layout>} />
+          <Route path="/services" element={<Layout><ServicesPage /></Layout>} />
+          <Route path="/case-studies" element={<Layout><CaseStudiesPage /></Layout>} />
+          <Route path="/healthcare-leads" element={<Layout><HealthcareLeadsPage /></Layout>} />
+          <Route path="/blog" element={<Layout><BlogPage /></Layout>} />
+          <Route path="/contact" element={<Layout><ContactPage /></Layout>} />
+          <Route path="/admin" element={<Layout hideChrome><AdminPage /></Layout>} />
         </Routes>
       </BrowserRouter>
     </div>
   );
 }
-
-export default App;
