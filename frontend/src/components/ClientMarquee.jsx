@@ -1,19 +1,27 @@
-import { SiGoogle, SiMeta, SiShopify, SiHubspot, SiZendesk, SiZoho, SiNotion, SiIntercom, SiMailchimp, SiAsana, SiStripe, SiTiktok, SiInstagram, SiYoutube, SiGoogleads } from "react-icons/si";
+import { SiGoogle, SiMeta, SiShopify, SiHubspot, SiZoho, SiStripe, SiIntercom, SiMailchimp, SiTiktok, SiInstagram, SiYoutube } from "react-icons/si";
 import Marquee from "react-fast-marquee";
+import { Stethoscope, PhoneCall, HeartPulse, Building2 } from "lucide-react";
 
-const logos = [
+const clients = [
+  { name: "Mera Doctor", tag: "Home visits · Ambulance · Labs", icon: Stethoscope },
+  { name: "CallaDoctors", tag: "Doctor on-call · Home visits", icon: PhoneCall },
+  { name: "Doconnect", tag: "Healthcare platform", icon: HeartPulse },
+  { name: "Nagvi Elevators", tag: "Installation · AMC · Modernization", icon: Building2 },
+  { name: "Lilawati Diagnostics", tag: "Lab tests · Home collection", icon: Stethoscope },
+  { name: "TechFlow", tag: "B2B SaaS", icon: HeartPulse },
+  { name: "BuildRight Realty", tag: "Real estate", icon: Building2 },
+  { name: "StyleMart", tag: "D2C e-commerce", icon: HeartPulse },
+];
+
+const partners = [
   { I: SiGoogle, n: "Google" },
   { I: SiMeta, n: "Meta" },
   { I: SiShopify, n: "Shopify" },
   { I: SiHubspot, n: "HubSpot" },
-  { I: SiGoogleads, n: "Google Ads" },
-  { I: SiZendesk, n: "Zendesk" },
   { I: SiZoho, n: "Zoho" },
-  { I: SiNotion, n: "Notion" },
+  { I: SiStripe, n: "Stripe" },
   { I: SiIntercom, n: "Intercom" },
   { I: SiMailchimp, n: "Mailchimp" },
-  { I: SiAsana, n: "Asana" },
-  { I: SiStripe, n: "Stripe" },
   { I: SiTiktok, n: "TikTok" },
   { I: SiInstagram, n: "Instagram" },
   { I: SiYoutube, n: "YouTube" },
@@ -26,12 +34,30 @@ export default function ClientMarquee() {
         <div className="font-mono-accent text-white/50">Trusted by 200+ brands</div>
         <div className="hidden md:block text-xs text-white/40">Ops. Since 2022 → Present</div>
       </div>
+
       <div className="relative marquee-fade">
-        <Marquee gradient={false} speed={40} pauseOnHover>
-          {logos.concat(logos).map((L, i) => (
-            <div key={i} className="mx-10 flex items-center gap-3 text-white/50 hover:text-white transition-colors">
-              <L.I className="h-7 w-7" aria-label={L.n} />
-              <span className="font-display text-2xl">{L.n}</span>
+        <Marquee gradient={false} speed={38} pauseOnHover>
+          {clients.concat(clients).map((c, i) => {
+            const Icon = c.icon;
+            return (
+              <div key={i} className="mx-6 flex items-center gap-3 px-5 py-3 rounded-full border border-white/10 bg-white/[0.03] backdrop-blur-sm">
+                <Icon className="h-5 w-5 text-[#F5A623] shrink-0" />
+                <div>
+                  <div className="font-display text-lg font-black leading-none">{c.name}</div>
+                  <div className="font-mono-accent text-white/50 text-[10px] mt-0.5">{c.tag}</div>
+                </div>
+              </div>
+            );
+          })}
+        </Marquee>
+      </div>
+
+      <div className="relative marquee-fade mt-8 opacity-70">
+        <Marquee gradient={false} speed={22} direction="right" pauseOnHover>
+          {partners.concat(partners).map((L, i) => (
+            <div key={i} className="mx-8 flex items-center gap-2 text-white/45 hover:text-white transition-colors">
+              <L.I className="h-5 w-5" aria-label={L.n} />
+              <span className="font-display text-lg">{L.n}</span>
             </div>
           ))}
         </Marquee>

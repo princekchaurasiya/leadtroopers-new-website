@@ -1,6 +1,13 @@
 import PageHeader from "@/components/PageHeader";
 import PartnerBadges from "@/components/PartnerBadges";
-import { MapPin, Phone, Mail } from "lucide-react";
+import { MapPin, Phone, Mail, Stethoscope, PhoneCall, HeartPulse, Building2 } from "lucide-react";
+
+const featuredClients = [
+  { n: "Mera Doctor", d: "Doctor home visits · Ambulance booking · Lab tests · ECG & X-Ray", icon: Stethoscope, slug: "mera-doctor" },
+  { n: "CallaDoctors", d: "Doctor on-call · Home visit healthcare", icon: PhoneCall, slug: "calladoctors" },
+  { n: "Doconnect", d: "Doctor home visit & healthcare platform", icon: HeartPulse, slug: "doconnect" },
+  { n: "Nagvi Elevators", d: "Elevator installation · Modernization · AMC", icon: Building2, slug: "nagvi-elevators" },
+];
 
 const team = [
   { n: "Aditi Kapoor", r: "Chief Strategist", tag: "Ex-Meta · 8y" },
@@ -64,6 +71,31 @@ export default function AboutPage() {
       </section>
 
       <PartnerBadges />
+
+      <section className="py-24 border-t border-white/10">
+        <div className="mx-auto max-w-[1400px] px-6 lg:px-10">
+          <div className="flex items-end justify-between flex-wrap gap-6 mb-10">
+            <div>
+              <div className="font-mono-accent text-[#F5A623]">Featured Clients</div>
+              <h2 className="mt-3 font-display text-3xl md:text-5xl font-black">Missions in production.</h2>
+            </div>
+            <a href="/case-studies" className="hover-line text-sm text-white/70">See all case studies →</a>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            {featuredClients.map((c) => {
+              const Icon = c.icon;
+              return (
+                <a key={c.n} href={`/case-studies/${c.slug}`} data-testid={`featured-client-${c.slug}`} className="group glass rounded-2xl p-6 hover:border-[#F5A623]/40 transition-colors">
+                  <Icon className="h-7 w-7 text-[#F5A623]" />
+                  <div className="mt-5 font-display text-xl font-black">{c.n}</div>
+                  <p className="mt-2 text-sm text-white/65 leading-relaxed">{c.d}</p>
+                  <div className="mt-4 inline-flex items-center gap-1 text-xs text-white/70 group-hover:text-[#F5A623]">Read the mission →</div>
+                </a>
+              );
+            })}
+          </div>
+        </div>
+      </section>
 
       <section className="py-24">
         <div className="mx-auto max-w-[1400px] px-6 lg:px-10 grid md:grid-cols-2 gap-10">
