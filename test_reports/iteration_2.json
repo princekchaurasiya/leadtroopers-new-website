@@ -1,0 +1,40 @@
+{
+  "summary": "Iteration 2 backend tests: expanded /app/backend/tests/test_lead_troopers.py from 18 to 33 pytest cases covering the new features: rate limit (5/10min sliding window), honeypot ('website' field silently dropped), new 'service' field on leads, by_service in admin stats, public blog list/search/category/categories/slug/404, admin blog CRUD (create/update/delete + auth guards + duplicate-title unique slug generation). All 33/33 passed against the external REACT_APP_BACKEND_URL. Existing 18 tests still green.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_lead_troopers.py",
+    "/app/test_reports/pytest/pytest_results.xml"
+  ],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "server.py rate limit is in-memory per-process. If the backend is run with multiple workers (uvicorn --workers>1) or scaled horizontally, RATE_LIMIT_MAX=5 becomes N*5. Consider Redis or a shared store before scaling.",
+    "Rate limit bucket _rate_buckets never garbage-collects empty lists; over long uptime with many unique IPs the dict grows unbounded. Sweep empty keys or use TTL cache.",
+    "check_rate_limit runs BEFORE the DB insert but AFTER honeypot short-circuit — this is correct, but note honeypot returns don't consume rate-limit budget, so a bot spraying 'website' field can hit the endpoint unlimited times. Consider counting honeypot hits too, or applying a separate stricter limit.",
+    "create_lead trusts X-Forwarded-For without validating the upstream proxy. Behind a real ingress this is fine (ingress overwrites the header), but exposed directly it would allow trivial rate-limit bypass. Document the proxy assumption.",
+    "Admin blog PUT does NOT re-slugify on title change — the URL/slug is frozen at creation. Fine as a product choice (avoids broken links) but not documented anywhere.",
+    "server.py still uses deprecated @app.on_event('startup'/'shutdown'); migrate to lifespan context.",
+    "CORS: allow_origins='*' combined with allow_credentials=True is invalid per spec; browsers will ignore credentialed responses. Restrict to explicit origins in prod.",
+    "Public blog list returns up to 50 posts unpaginated. Add skip/offset before the catalog grows past ~200 posts.",
+    "GET /api/blog/posts?q=... uses unescaped regex on user input. A malicious query with expensive regex (ReDoS-style) could stall the DB. Escape or use $text index.",
+    "Email failures are correctly swallowed — verified: leads persist even when the Emergent proxy is unreachable."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_lead_troopers.py",
+    "/app/test_reports/pytest/pytest_results.xml"
+  ],
+  "success_rate": {"backend": "100% (33/33)", "frontend": "not tested (backend-only request)"},
+  "test_credentials": "admin@leadtroopers.com / LeadTroopers@2026 (verified, matches /app/memory/test_credentials.md)",
+  "seed_data_creation": "Each test class self-cleans: TestRateLimit deletes the 5 created leads via admin API; TestHoneypot creates nothing (dropped); TestLeadServiceField deletes its lead; TestAdminBlogCRUD deletes every post it creates (including both duplicates). No orphan TEST_ data left after a green run. Rate-limit isolation is achieved via a unique X-Forwarded-For per test class (10.99.x.y / 10.98.x.y / 10.97.x.y).",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Tests live in /app/backend/tests/test_lead_troopers.py, run with pytest via /app/backend/pytest.ini (which uses xdist -n 2). Classes are session-scoped for admin auth. NEW rate-limit tests use unique X-Forwarded-For headers (10.99.x.y) to avoid polluting the default IP bucket that the shared created_lead fixture and TestLeadCreation use. Public blog seed slug for the Google Ads intro post is 'what-is-google-ads-the-complete-beginners-guide-to-ppc-in-2026'. If the seed changes, update TestPublicBlog.SEED_SLUG. JUnit XML at /app/test_reports/pytest/pytest_results.xml.",
+  "rca of the issue": "No issues found. All 15 new tests for iteration 2 features passed on first run; all 18 pre-existing tests still green."
+}

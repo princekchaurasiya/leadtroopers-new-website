@@ -6,12 +6,16 @@ import Footer from "@/components/Footer";
 import FloatingWhatsApp from "@/components/FloatingWhatsApp";
 import MobileStickyCta from "@/components/MobileStickyCta";
 import SmoothScroll from "@/components/SmoothScroll";
+import ExitIntent from "@/components/ExitIntent";
 import HomePage from "@/pages/HomePage";
 import AboutPage from "@/pages/AboutPage";
 import ServicesPage from "@/pages/ServicesPage";
+import ServiceDetailPage from "@/pages/ServiceDetailPage";
 import CaseStudiesPage from "@/pages/CaseStudiesPage";
+import CaseStudyDetailPage from "@/pages/CaseStudyDetailPage";
 import HealthcareLeadsPage from "@/pages/HealthcareLeadsPage";
 import BlogPage from "@/pages/BlogPage";
+import BlogDetailPage from "@/pages/BlogDetailPage";
 import ContactPage from "@/pages/ContactPage";
 import AdminPage from "@/pages/AdminPage";
 
@@ -21,7 +25,7 @@ function ScrollToTop() {
   return null;
 }
 
-function Shell({ children, hideChrome }) {
+function Layout({ hideChrome, children }) {
   return (
     <>
       {!hideChrome && <Navbar />}
@@ -29,13 +33,10 @@ function Shell({ children, hideChrome }) {
       {!hideChrome && <Footer />}
       {!hideChrome && <FloatingWhatsApp />}
       {!hideChrome && <MobileStickyCta />}
+      {!hideChrome && <ExitIntent />}
       <div className="grain" aria-hidden />
     </>
   );
-}
-
-function Layout({ hideChrome, children }) {
-  return <Shell hideChrome={hideChrome}>{children}</Shell>;
 }
 
 export default function App() {
@@ -48,9 +49,12 @@ export default function App() {
           <Route path="/" element={<Layout><HomePage /></Layout>} />
           <Route path="/about" element={<Layout><AboutPage /></Layout>} />
           <Route path="/services" element={<Layout><ServicesPage /></Layout>} />
+          <Route path="/services/:slug" element={<Layout><ServiceDetailPage /></Layout>} />
           <Route path="/case-studies" element={<Layout><CaseStudiesPage /></Layout>} />
+          <Route path="/case-studies/:slug" element={<Layout><CaseStudyDetailPage /></Layout>} />
           <Route path="/healthcare-leads" element={<Layout><HealthcareLeadsPage /></Layout>} />
           <Route path="/blog" element={<Layout><BlogPage /></Layout>} />
+          <Route path="/blog/:slug" element={<Layout><BlogDetailPage /></Layout>} />
           <Route path="/contact" element={<Layout><ContactPage /></Layout>} />
           <Route path="/admin" element={<Layout hideChrome><AdminPage /></Layout>} />
         </Routes>

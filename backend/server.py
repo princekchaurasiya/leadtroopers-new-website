@@ -1,11 +1,13 @@
-from fastapi import FastAPI, APIRouter, HTTPException, Depends, status
+from fastapi import FastAPI, APIRouter, HTTPException, Depends, Request
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
 import os
+import re
 import logging
 import uuid
+import time
 import httpx
 import bcrypt
 import jwt as pyjwt
@@ -34,6 +36,11 @@ JWT_EXP_HOURS = 24
 ADMIN_EMAIL = os.environ.get("ADMIN_EMAIL", "admin@leadtroopers.com")
 ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "LeadTroopers@2026")
 
+# Rate limit (in-memory sliding window)
+RATE_LIMIT_MAX = 5
+RATE_LIMIT_WINDOW_S = 60 * 10  # 10 minutes
+_rate_buckets: dict[str, list[float]] = {}
+
 app = FastAPI(title="Lead Troopers API")
 api_router = APIRouter(prefix="/api")
 security = HTTPBearer(auto_error=False)
@@ -49,8 +56,10 @@ class LeadCreate(BaseModel):
     phone: str = Field(min_length=6, max_length=32)
     company: Optional[str] = Field(default="", max_length=120)
     budget: Optional[str] = Field(default="", max_length=64)
+    service: Optional[str] = Field(default="", max_length=64)
     message: Optional[str] = Field(default="", max_length=2000)
     source: Optional[str] = Field(default="contact-form", max_length=64)
+    website: Optional[str] = Field(default="", max_length=200)  # honeypot
 
 
 class Lead(BaseModel):
@@ -61,6 +70,7 @@ class Lead(BaseModel):
     phone: str
     company: str = ""
     budget: str = ""
+    service: str = ""
     message: str = ""
     source: str = "contact-form"
     created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
@@ -78,7 +88,46 @@ class TokenResponse(BaseModel):
     email: str
 
 
-# ---------- Auth helpers ----------
+class BlogPostCreate(BaseModel):
+    title: str
+    excerpt: str = ""
+    body_md: str
+    category: str = "General"
+    tags: List[str] = []
+    author: str = "Lead Troopers"
+    cover_image: str = ""
+    published: bool = True
+
+
+class BlogPost(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    slug: str
+    title: str
+    excerpt: str = ""
+    body_md: str
+    category: str = "General"
+    tags: List[str] = []
+    author: str = "Lead Troopers"
+    cover_image: str = ""
+    published: bool = True
+    reading_time_min: int = 5
+    created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    updated_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+
+
+# ---------- Helpers ----------
+def slugify(text: str) -> str:
+    s = re.sub(r"[^a-zA-Z0-9\s-]", "", text).strip().lower()
+    s = re.sub(r"[\s_-]+", "-", s)
+    return s[:80] or uuid.uuid4().hex[:12]
+
+
+def estimate_reading_time(md: str) -> int:
+    words = len(re.findall(r"\w+", md or ""))
+    return max(1, round(words / 220))
+
+
 def hash_password(pw: str) -> str:
     return bcrypt.hashpw(pw.encode(), bcrypt.gensalt()).decode()
 
@@ -91,11 +140,7 @@ def verify_password(pw: str, hashed: str) -> bool:
 
 
 def create_token(email: str) -> str:
-    payload = {
-        "sub": email,
-        "iat": datetime.now(timezone.utc),
-        "exp": datetime.now(timezone.utc) + timedelta(hours=JWT_EXP_HOURS),
-    }
+    payload = {"sub": email, "iat": datetime.now(timezone.utc), "exp": datetime.now(timezone.utc) + timedelta(hours=JWT_EXP_HOURS)}
     return pyjwt.encode(payload, JWT_SECRET, algorithm=JWT_ALGO)
 
 
@@ -114,6 +159,15 @@ async def require_admin(creds: HTTPAuthorizationCredentials = Depends(security))
         raise HTTPException(status_code=401, detail="Invalid token")
 
 
+def check_rate_limit(key: str) -> None:
+    now = time.time()
+    bucket = _rate_buckets.setdefault(key, [])
+    bucket[:] = [t for t in bucket if now - t < RATE_LIMIT_WINDOW_S]
+    if len(bucket) >= RATE_LIMIT_MAX:
+        raise HTTPException(status_code=429, detail="Too many submissions. Please try again later.")
+    bucket.append(now)
+
+
 # ---------- Email ----------
 async def send_email(to: str, subject: str, html: str, reply_to: Optional[str] = None) -> Optional[str]:
     if not EMAIL_KEY:
@@ -124,11 +178,7 @@ async def send_email(to: str, subject: str, html: str, reply_to: Optional[str] =
         payload["contact_email"] = reply_to
     try:
         async with httpx.AsyncClient(timeout=30) as http:
-            resp = await http.post(
-                f"{EMAIL_BASE_URL}/api/v1/email/send",
-                headers={"X-Email-Key": EMAIL_KEY},
-                json=payload,
-            )
+            resp = await http.post(f"{EMAIL_BASE_URL}/api/v1/email/send", headers={"X-Email-Key": EMAIL_KEY}, json=payload)
         resp.raise_for_status()
         return resp.json().get("id")
     except httpx.HTTPStatusError as e:
@@ -140,18 +190,14 @@ async def send_email(to: str, subject: str, html: str, reply_to: Optional[str] =
 
 
 def render_lead_notify(lead: Lead) -> str:
+    rows = [("Name", lead.name), ("Email", lead.email), ("Phone", lead.phone), ("Company", lead.company or "—"), ("Service", lead.service or "—"), ("Budget", lead.budget or "—"), ("Source", lead.source)]
+    row_html = "".join(f'<tr><td style="padding:12px;border-bottom:1px solid #eee"><b>{k}</b></td><td style="padding:12px;border-bottom:1px solid #eee">{v}</td></tr>' for k, v in rows)
     return f"""
     <table style="width:100%;max-width:600px;font-family:Arial,sans-serif;color:#1a1a2e;background:#f8f9fc;padding:24px;border-radius:8px">
       <tr><td>
         <h2 style="color:#0A1628;margin:0 0 8px 0">New Mission Brief</h2>
         <p style="color:#6B7280;margin:0 0 16px 0">A new lead just deployed via leadtroopers.com</p>
-        <table style="width:100%;border-collapse:collapse;background:#fff;border-radius:8px;overflow:hidden">
-          <tr><td style="padding:12px;border-bottom:1px solid #eee"><b>Name</b></td><td style="padding:12px;border-bottom:1px solid #eee">{lead.name}</td></tr>
-          <tr><td style="padding:12px;border-bottom:1px solid #eee"><b>Email</b></td><td style="padding:12px;border-bottom:1px solid #eee">{lead.email}</td></tr>
-          <tr><td style="padding:12px;border-bottom:1px solid #eee"><b>Phone</b></td><td style="padding:12px;border-bottom:1px solid #eee">{lead.phone}</td></tr>
-          <tr><td style="padding:12px;border-bottom:1px solid #eee"><b>Company</b></td><td style="padding:12px;border-bottom:1px solid #eee">{lead.company or '—'}</td></tr>
-          <tr><td style="padding:12px;border-bottom:1px solid #eee"><b>Budget</b></td><td style="padding:12px;border-bottom:1px solid #eee">{lead.budget or '—'}</td></tr>
-          <tr><td style="padding:12px;border-bottom:1px solid #eee"><b>Source</b></td><td style="padding:12px;border-bottom:1px solid #eee">{lead.source}</td></tr>
+        <table style="width:100%;border-collapse:collapse;background:#fff;border-radius:8px;overflow:hidden">{row_html}
           <tr><td style="padding:12px" colspan="2"><b>Message</b><br/><span style="color:#374151">{lead.message or '—'}</span></td></tr>
         </table>
         <p style="color:#6B7280;font-size:12px;margin-top:16px">Lead ID: {lead.id}</p>
@@ -190,13 +236,56 @@ async def health():
 
 
 @api_router.post("/leads", response_model=Lead)
-async def create_lead(payload: LeadCreate):
-    lead = Lead(**payload.model_dump())
+async def create_lead(payload: LeadCreate, request: Request):
+    # honeypot — silently drop bots but return a normal-looking response
+    if payload.website:
+        logger.info("Honeypot triggered")
+        return Lead(name=payload.name, email=payload.email, phone=payload.phone, company=payload.company or "", budget=payload.budget or "", service=payload.service or "", message=payload.message or "", source="honeypot-dropped")
+
+    client_ip = request.headers.get("x-forwarded-for", request.client.host if request.client else "unknown").split(",")[0].strip()
+    check_rate_limit(f"lead:{client_ip}")
+
+    lead = Lead(**{k: v for k, v in payload.model_dump().items() if k != "website"})
     await db.leads.insert_one(lead.model_dump())
-    # fire-and-forget emails (awaited but errors swallowed inside)
     await send_email(LEAD_NOTIFY_TO, f"New Lead: {lead.name} — {lead.company or 'Unknown'}", render_lead_notify(lead), reply_to=lead.email)
     await send_email(lead.email, "Mission Received — Lead Troopers", render_lead_confirmation(lead))
     return lead
+
+
+# ---------- Public blog ----------
+@api_router.get("/blog/posts")
+async def list_blog_posts(q: Optional[str] = None, category: Optional[str] = None, tag: Optional[str] = None, limit: int = 50):
+    query: dict = {"published": True}
+    if q:
+        query["$or"] = [
+            {"title": {"$regex": q, "$options": "i"}},
+            {"excerpt": {"$regex": q, "$options": "i"}},
+            {"body_md": {"$regex": q, "$options": "i"}},
+        ]
+    if category:
+        query["category"] = category
+    if tag:
+        query["tags"] = tag
+    docs = await db.blog_posts.find(query, {"_id": 0, "body_md": 0}).sort("created_at", -1).limit(limit).to_list(limit)
+    return docs
+
+
+@api_router.get("/blog/categories")
+async def blog_categories():
+    cats = await db.blog_posts.distinct("category", {"published": True})
+    return sorted(cats)
+
+
+@api_router.get("/blog/posts/{slug}")
+async def get_blog_post(slug: str):
+    doc = await db.blog_posts.find_one({"slug": slug, "published": True}, {"_id": 0})
+    if not doc:
+        raise HTTPException(status_code=404, detail="Post not found")
+    related = await db.blog_posts.find(
+        {"published": True, "category": doc.get("category"), "slug": {"$ne": slug}},
+        {"_id": 0, "body_md": 0}
+    ).limit(3).to_list(3)
+    return {"post": doc, "related": related}
 
 
 # ---------- Admin routes ----------
@@ -205,8 +294,7 @@ async def admin_login(payload: AdminLogin):
     user = await db.admins.find_one({"email": payload.email.lower()}, {"_id": 0})
     if not user or not verify_password(payload.password, user["password_hash"]):
         raise HTTPException(status_code=401, detail="Invalid email or password")
-    token = create_token(payload.email.lower())
-    return TokenResponse(access_token=token, email=payload.email.lower())
+    return TokenResponse(access_token=create_token(payload.email.lower()), email=payload.email.lower())
 
 
 @api_router.get("/admin/me")
@@ -233,7 +321,12 @@ async def admin_stats(email: str = Depends(require_admin)):
     total = await db.leads.count_documents({})
     today_start = datetime.now(timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0).isoformat()
     today = await db.leads.count_documents({"created_at": {"$gte": today_start}})
-    return {"total_leads": total, "today_leads": today}
+    by_service_cursor = db.leads.aggregate([
+        {"$group": {"_id": {"$ifNull": ["$service", "unspecified"]}, "count": {"$sum": 1}}},
+        {"$sort": {"count": -1}},
+    ])
+    by_service = [{"service": d["_id"] or "unspecified", "count": d["count"]} async for d in by_service_cursor]
+    return {"total_leads": total, "today_leads": today, "by_service": by_service}
 
 
 @api_router.delete("/admin/leads/{lead_id}")
@@ -244,25 +337,80 @@ async def admin_delete_lead(lead_id: str, email: str = Depends(require_admin)):
     return {"deleted": True}
 
 
-# ---------- Startup: seed admin ----------
+# Admin blog CRUD
+@api_router.get("/admin/blog/posts")
+async def admin_list_posts(email: str = Depends(require_admin)):
+    docs = await db.blog_posts.find({}, {"_id": 0}).sort("created_at", -1).to_list(500)
+    return docs
+
+
+@api_router.post("/admin/blog/posts", response_model=BlogPost)
+async def admin_create_post(payload: BlogPostCreate, email: str = Depends(require_admin)):
+    slug = slugify(payload.title)
+    # ensure unique
+    if await db.blog_posts.find_one({"slug": slug}):
+        slug = f"{slug}-{uuid.uuid4().hex[:6]}"
+    post = BlogPost(**payload.model_dump(), slug=slug, reading_time_min=estimate_reading_time(payload.body_md))
+    await db.blog_posts.insert_one(post.model_dump())
+    return post
+
+
+@api_router.put("/admin/blog/posts/{post_id}", response_model=BlogPost)
+async def admin_update_post(post_id: str, payload: BlogPostCreate, email: str = Depends(require_admin)):
+    existing = await db.blog_posts.find_one({"id": post_id}, {"_id": 0})
+    if not existing:
+        raise HTTPException(status_code=404, detail="Post not found")
+    updates = payload.model_dump()
+    updates["reading_time_min"] = estimate_reading_time(payload.body_md)
+    updates["updated_at"] = datetime.now(timezone.utc).isoformat()
+    await db.blog_posts.update_one({"id": post_id}, {"$set": updates})
+    doc = await db.blog_posts.find_one({"id": post_id}, {"_id": 0})
+    return BlogPost(**doc)
+
+
+@api_router.delete("/admin/blog/posts/{post_id}")
+async def admin_delete_post(post_id: str, email: str = Depends(require_admin)):
+    res = await db.blog_posts.delete_one({"id": post_id})
+    if res.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Post not found")
+    return {"deleted": True}
+
+
+# ---------- Startup: seed admin & blog ----------
 @app.on_event("startup")
-async def seed_admin():
+async def seed():
+    # admin
     existing = await db.admins.find_one({"email": ADMIN_EMAIL.lower()})
-    if existing:
-        # ensure password matches configured one (idempotent update)
-        if not verify_password(ADMIN_PASSWORD, existing.get("password_hash", "")):
-            await db.admins.update_one(
-                {"email": ADMIN_EMAIL.lower()},
-                {"$set": {"password_hash": hash_password(ADMIN_PASSWORD)}}
-            )
-            logger.info("Admin password refreshed from env")
-        return
-    await db.admins.insert_one({
-        "email": ADMIN_EMAIL.lower(),
-        "password_hash": hash_password(ADMIN_PASSWORD),
-        "created_at": datetime.now(timezone.utc).isoformat(),
-    })
-    logger.info(f"Seeded admin: {ADMIN_EMAIL}")
+    if not existing:
+        await db.admins.insert_one({"email": ADMIN_EMAIL.lower(), "password_hash": hash_password(ADMIN_PASSWORD), "created_at": datetime.now(timezone.utc).isoformat()})
+        logger.info(f"Seeded admin: {ADMIN_EMAIL}")
+    elif not verify_password(ADMIN_PASSWORD, existing.get("password_hash", "")):
+        await db.admins.update_one({"email": ADMIN_EMAIL.lower()}, {"$set": {"password_hash": hash_password(ADMIN_PASSWORD)}})
+        logger.info("Admin password refreshed from env")
+
+    # blog
+    try:
+        from blog_seed import SEED_POSTS  # type: ignore
+    except Exception as e:
+        logger.error(f"Blog seed import failed: {e}")
+        SEED_POSTS = []
+    for p in SEED_POSTS:
+        slug = slugify(p["title"])
+        if await db.blog_posts.find_one({"slug": slug}):
+            continue
+        post = BlogPost(
+            slug=slug,
+            title=p["title"],
+            excerpt=p.get("excerpt", ""),
+            body_md=p["body_md"],
+            category=p.get("category", "General"),
+            tags=p.get("tags", []),
+            author=p.get("author", "Lead Troopers"),
+            cover_image=p.get("cover_image", ""),
+            reading_time_min=estimate_reading_time(p["body_md"]),
+        )
+        await db.blog_posts.insert_one(post.model_dump())
+    logger.info(f"Blog seed complete. Total posts: {await db.blog_posts.count_documents({})}")
 
 
 @app.on_event("shutdown")

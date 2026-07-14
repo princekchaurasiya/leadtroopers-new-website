@@ -4,12 +4,14 @@ import { Check, Loader2, MapPin, Phone, Mail, Clock } from "lucide-react";
 import PageHeader from "@/components/PageHeader";
 import { CONTACT } from "@/constants/testIds";
 import { createLead } from "@/lib/api";
+import { capture } from "@/lib/analytics";
 import { toast, Toaster } from "sonner";
 
 const budgets = ["Under ₹50k / mo", "₹50k – ₹1L / mo", "₹1L – ₹3L / mo", "₹3L – ₹10L / mo", "₹10L+ / mo"];
+const services = ["Google Ads", "Meta / Facebook Ads", "LinkedIn Lead Gen", "Web Development", "App Development", "Local SEO", "Landing Page Design", "Email Marketing", "SEO & Content", "Other"];
 
 export default function ContactPage() {
-  const [form, setForm] = useState({ name: "", email: "", phone: "+91 ", company: "", budget: "", message: "" });
+  const [form, setForm] = useState({ name: "", email: "", phone: "+91 ", company: "", budget: "", service: "", message: "", website: "" });
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(false);
   const [done, setDone] = useState(false);
@@ -31,10 +33,15 @@ export default function ContactPage() {
     setLoading(true);
     try {
       await createLead(form);
+      capture("lead_submitted", { service: form.service || "unspecified", budget: form.budget || "unspecified" });
       setDone(true);
       toast.success("Mission received. We'll be in touch within 24 hours.");
     } catch (err) {
-      toast.error("Could not send. Please try again or call us directly.");
+      if (err?.response?.status === 429) {
+        toast.error("Too many submissions. Please try again in a bit.");
+      } else {
+        toast.error("Could not send. Please try again or call us directly.");
+      }
     } finally { setLoading(false); }
   };
 
@@ -75,6 +82,18 @@ export default function ContactPage() {
                     </label>
                   ))}
                   <label className="block md:col-span-2">
+                    <span className="font-mono-accent text-white/60">Service Interest</span>
+                    <select
+                      data-testid="contact-service"
+                      value={form.service}
+                      onChange={(e) => update("service", e.target.value)}
+                      className="mt-2 w-full rounded-lg bg-[#0A1628] border border-white/15 focus:border-[#F5A623] focus:outline-none focus:ring-2 focus:ring-[#F5A623]/30 px-4 py-3 text-white"
+                    >
+                      <option value="">Select a service…</option>
+                      {services.map((s) => <option key={s} value={s}>{s}</option>)}
+                    </select>
+                  </label>
+                  <label className="block md:col-span-2">
                     <span className="font-mono-accent text-white/60">Monthly Budget</span>
                     <select
                       data-testid={CONTACT.budget}
@@ -97,6 +116,8 @@ export default function ContactPage() {
                       placeholder="Tell us about your product, current funnel, goals, timeline…"
                     />
                   </label>
+                  {/* honeypot — real users leave this empty */}
+                  <input type="text" name="website" value={form.website} onChange={(e) => update("website", e.target.value)} tabIndex="-1" autoComplete="off" aria-hidden="true" style={{ position: "absolute", left: "-9999px", top: "-9999px", opacity: 0, pointerEvents: "none", height: 0, width: 0 }} />
                   <button
                     data-testid={CONTACT.submit}
                     disabled={loading}

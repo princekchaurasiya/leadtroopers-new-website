@@ -4,12 +4,15 @@ import { Link } from "react-router-dom";
 import Hero3D from "./Hero3D";
 import { HERO } from "@/constants/testIds";
 import CountUp from "./CountUp";
+import { capture } from "@/lib/analytics";
 
 const line = { hidden: { y: "110%" }, show: (i) => ({ y: "0%", transition: { delay: 0.1 + i * 0.09, duration: 0.9, ease: [0.22, 1, 0.36, 1] } }) };
 
 const stats = [
   { v: 15000, s: "+", l: "Leads Deployed" },
   { v: 12, s: " Cr+", l: "Revenue Driven", p: "₹" },
+  { v: 500, s: "+", l: "Websites Built" },
+  { v: 200, s: "+", l: "Apps Deployed" },
   { v: 98, s: "%", l: "Client Retention" },
   { v: 24, s: "/7", l: "Optimization" },
 ];
@@ -32,8 +35,8 @@ export default function Hero() {
           <span className="font-mono-accent text-white/70">Deploying campaigns · Mumbai · Live</span>
         </motion.div>
 
-        <h1 className="mt-8 font-display font-black leading-[0.92] tracking-tight text-[clamp(2.8rem,7.5vw,7.4rem)]">
-          {["We Don't Just", "Generate Leads.", <span key="a" className="text-[#F5A623]">We Deploy Them.</span>].map((ln, i) => (
+        <h1 className="mt-8 font-display font-black leading-[0.92] tracking-tight text-[clamp(2.6rem,6.8vw,6.8rem)]">
+          {["We Don't Just Generate", "Leads. We Build", <span key="a" className="text-[#F5A623]">Digital Empires.</span>].map((ln, i) => (
             <span key={i} className="block mask-line">
               <motion.span custom={i} variants={line} initial="hidden" animate="show" className="block">
                 {ln}
@@ -48,8 +51,7 @@ export default function Hero() {
           transition={{ delay: 0.55, duration: 0.7 }}
           className="mt-8 max-w-2xl text-lg md:text-xl text-white/70 leading-relaxed"
         >
-          Precision-targeted lead generation for B2B companies that demand results. No fluff.
-          Just qualified prospects, delivered like clockwork.
+          Precision-targeted lead generation, high-converting websites, powerful apps, and domination-level SEO for businesses across every industry.
         </motion.p>
 
         <motion.div
@@ -61,6 +63,7 @@ export default function Hero() {
           <Link
             to="/contact"
             data-testid={HERO.primaryCta}
+            onClick={() => capture("hero_cta_click", { cta: "start_your_campaign" })}
             className="btn-magnetic group inline-flex items-center gap-3 rounded-full bg-[#F5A623] px-7 py-4 text-[15px] font-semibold text-[#0A1628] hover:bg-[#FFB800]"
           >
             Start Your Campaign
@@ -88,7 +91,7 @@ export default function Hero() {
           initial="hidden"
           animate="show"
           variants={{ hidden: {}, show: { transition: { staggerChildren: 0.08, delayChildren: 0.9 } } }}
-          className="mt-16 lg:mt-24 grid grid-cols-2 lg:grid-cols-4 gap-4"
+          className="mt-16 lg:mt-24 grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4"
         >
           {stats.map((s, i) => (
             <motion.div

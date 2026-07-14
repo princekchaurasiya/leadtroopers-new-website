@@ -35,3 +35,16 @@
 .clip-diag { clip-path: polygon(0 0, 100% 0, 100% 92%, 0 100%); }
 
 .text-balance { text-wrap: balance; }
+
+.prose-lt { color: rgba(255,255,255,0.85); line-height: 1.75; font-size: 1.05rem; }
+.prose-lt h2 { font-family: 'Cabinet Grotesk', 'Manrope', sans-serif; font-weight: 900; letter-spacing: -0.02em; font-size: 2rem; margin-top: 3rem; margin-bottom: 1rem; color: #F8F9FC; scroll-margin-top: 90px; }
+.prose-lt h3 { font-family: 'Cabinet Grotesk', 'Manrope', sans-serif; font-weight: 900; font-size: 1.35rem; margin-top: 2rem; margin-bottom: 0.75rem; color: #F8F9FC; }
+.prose-lt p { margin: 1.15rem 0; }
+.prose-lt ul, .prose-lt ol { padding-left: 1.4rem; margin: 1.15rem 0; }
+.prose-lt li { margin: 0.4rem 0; }
+.prose-lt strong { color: #F5A623; font-weight: 700; }
+.prose-lt a { color: #F5A623; text-decoration: underline; text-underline-offset: 3px; }
+.prose-lt a:hover { color: #FFB800; }
+.prose-lt code { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 0.85rem; background: rgba(255,255,255,0.08); padding: 0.15rem 0.4rem; border-radius: 4px; }
+.prose-lt blockquote { border-left: 3px solid #F5A623; padding-left: 1rem; color: rgba(255,255,255,0.75); font-style: italic; margin: 1.5rem 0; }
+.prose-lt hr { border-color: rgba(255,255,255,0.1); margin: 2rem 0; }
