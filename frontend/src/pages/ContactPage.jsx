@@ -2,6 +2,7 @@ import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Check, Loader2, MapPin, Phone, Mail, Clock, MessageCircle, ArrowUpRight } from "lucide-react";
 import PageHeader from "@/components/PageHeader";
+import Seo from "@/components/Seo";
 import { CONTACT } from "@/constants/testIds";
 import { createLead } from "@/lib/api";
 import { capture } from "@/lib/analytics";
@@ -47,6 +48,7 @@ export default function ContactPage() {
 
   return (
     <>
+      <Seo />
       <Toaster theme="dark" richColors position="top-right" />
       <PageHeader kicker="Contact" title="Send a brief. Receive a battle plan." sub="Tell us about your product, your goals and your current funnel. A senior strategist will reply within 24 hours — usually much faster." />
 

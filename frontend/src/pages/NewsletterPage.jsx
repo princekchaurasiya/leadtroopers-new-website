@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
 import PageHeader from "@/components/PageHeader";
 import NewsletterForm from "@/components/NewsletterForm";
+import Seo from "@/components/Seo";
 import { CheckCircle2, Mail, Zap, Target } from "lucide-react";
 
 const perks = [
@@ -12,6 +13,7 @@ const perks = [
 export default function NewsletterPage() {
   return (
     <>
+      <Seo />
       <PageHeader kicker="Newsletter · Field Notes" title="Get the playbook we deploy for real clients." sub="Fortnightly lead-generation, SEO and paid media briefs — straight from live campaigns. No filler." />
 
       <section className="py-14">

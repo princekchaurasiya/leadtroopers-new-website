@@ -1,5 +1,6 @@
 import PageHeader from "@/components/PageHeader";
 import CountUp from "@/components/CountUp";
+import Seo from "@/components/Seo";
 import { Phone, MapPin, Clock, ShieldCheck } from "lucide-react";
 
 const tests = [
@@ -19,6 +20,7 @@ const reviews = [
 export default function HealthcareLeadsPage() {
   return (
     <>
+      <Seo />
       <PageHeader kicker="Case Study · Healthcare" title="Lilawati Diagnostics: 500+ home bookings in 60 days." sub="How Lead Troopers helped a Jogeshwari-based diagnostics center dominate local search, generate qualified leads via Google Ads, and route bookings through WhatsApp." />
 
       <section className="py-16">

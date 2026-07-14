@@ -9,7 +9,7 @@ from starlette.middleware.cors import CORSMiddleware
 from config import CORS_ORIGINS
 from db import client
 import seed
-from routers import health, leads, blog, case_studies, admin, newsletter
+from routers import health, leads, blog, case_studies, admin, newsletter, seo
 
 app = FastAPI(title="Lead Troopers API")
 
@@ -21,6 +21,7 @@ api_router.include_router(blog.router)
 api_router.include_router(case_studies.router)
 api_router.include_router(admin.router)
 api_router.include_router(newsletter.router)
+api_router.include_router(seo.router)
 app.include_router(api_router)
 
 app.add_middleware(

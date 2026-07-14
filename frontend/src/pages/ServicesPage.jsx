@@ -4,6 +4,7 @@ import PageHeader from "@/components/PageHeader";
 import Services from "@/components/Services";
 import Pricing from "@/components/Pricing";
 import CtaBanner from "@/components/CtaBanner";
+import Seo from "@/components/Seo";
 import { SERVICES } from "@/data/services";
 
 const rows = [
@@ -18,6 +19,7 @@ const rows = [
 export default function ServicesPage() {
   return (
     <>
+      <Seo />
       <PageHeader kicker="Services" title="Full-Spectrum Digital Solutions." sub="Nine dedicated services deployed as one system — from lead generation to full-stack development. Each linked below with pricing, process, and FAQ." />
       <Services />
 

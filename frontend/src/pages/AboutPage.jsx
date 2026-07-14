@@ -1,5 +1,6 @@
 import PageHeader from "@/components/PageHeader";
 import PartnerBadges from "@/components/PartnerBadges";
+import Seo from "@/components/Seo";
 import { MapPin, Phone, Mail, Stethoscope, PhoneCall, HeartPulse, Building2, Wrench, Truck, Siren } from "lucide-react";
 
 const featuredClients = [
@@ -23,6 +24,7 @@ const team = [
 export default function AboutPage() {
   return (
     <>
+      <Seo />
       <PageHeader chapter="A · 01" title="Built at Malad. Deployed worldwide." sub="Lead Troopers is a specialist lead-generation firm operating out of WeWork Malad, Mumbai. We combine media buying, funnel engineering, and CRM-grade reporting into a single command center." />
 
       <section className="py-24">

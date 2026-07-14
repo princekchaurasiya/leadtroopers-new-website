@@ -4,6 +4,7 @@ import { ArrowUpRight, Loader2 } from "lucide-react";
 import { Link } from "react-router-dom";
 import CountUp from "@/components/CountUp";
 import { fetchCaseStudies } from "@/lib/api";
+import Seo from "@/components/Seo";
 
 export default function CaseStudiesPage() {
   const [cases, setCases] = useState([]);
@@ -24,6 +25,7 @@ export default function CaseStudiesPage() {
 
   return (
     <>
+      <Seo />
       <PageHeader kicker="Case Studies" title="Field Reports." sub="Real missions we've deployed across SaaS, real estate, healthcare, and e-commerce. Filter by industry to find your closest analog." />
       <section className="py-14">
         <div className="mx-auto max-w-[1400px] px-6 lg:px-10">

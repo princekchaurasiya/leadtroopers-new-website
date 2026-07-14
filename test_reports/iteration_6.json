@@ -1,0 +1,91 @@
+{
+  "summary": "Iteration 6 (SEO) fully verified. Backend: 13/13 pytest cases pass — OG default/blog/case PNGs (all >5KB, image/png, Cache-Control set at origin), sitemap.xml (31 URLs = 8 static + 10 blog + 13 case, all using SITE_URL prefix, each with loc/lastmod/changefreq/priority), rss.xml (10 items with all required fields, atom:link self-reference, en-us), robots.txt (200, contains 'Disallow: /admin' and 'Sitemap: <SITE_URL>/api/sitemap.xml'). Frontend: 10 routes each render exactly ONE og:image (default for static pages, dynamic /api/og/blog|case/{slug}.png for detail pages), correct og:type (article vs website), canonical link, RSS alternate link. Blog detail includes article:published_time + article:author + article:section. Regression: /api/leads POST 200, /api/newsletter/subscribe POST 200. No console errors observed.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "/api/og/*.png, /api/sitemap.xml, /api/rss.xml", "issue": "Emergent preview proxy (Cloudflare) overrides the backend's Cache-Control header from 'public, max-age=<X>' to 'no-store, no-cache, must-revalidate' for all /api/* responses. Verified at origin (localhost:8001) that backend correctly emits Cache-Control: public, max-age=604800 (default), max-age=86400 (blog/case OG), max-age=3600 (sitemap), max-age=1800 (rss). This is infra behavior, not a code bug — but public CDN caching will be effectively disabled in preview. Production deploy on emergent.host may behave differently — main agent should verify prod Cache-Control after deploy."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_iteration6.py",
+    "/app/test_reports/pytest/iteration6_results.xml"
+  ],
+  "action_items": [
+    "(Optional) Verify Cache-Control headers are preserved on the production emergent.host host — currently the preview proxy strips them to no-store. If production behaves the same, consider setting cache headers via a CDN rule instead of at origin."
+  ],
+  "critical_code_review_comments": [
+    "routers/seo.py is clean and well-commented — Pillow-only OG rendering with graceful DejaVu → Liberation → PIL default font fallback (line _find_font).",
+    "OG image cache: default=604800s, blog/case=86400s with stale-while-revalidate=604800 — reasonable defaults.",
+    "Sitemap correctly uses SITE_URL from backend .env for all <loc> entries (not the frontend preview host). All 31 URL entries validated by ET.fromstring and namespace-aware XPath.",
+    "RSS <atom:link rel='self'> uses SITE_URL/api/rss.xml — correct absolute URL, matches spec. <language>en-us</language> present. RFC-822 pubDate via email.utils.format_datetime.",
+    "Seo.jsx correctly uses REACT_APP_BACKEND_URL as the base for canonical + og:image absolute URLs. HelmetProvider wraps App (verified — no duplicate meta tags in DOM).",
+    "Static index.html og tags were removed as claimed — verified via DOM inspection: exactly ONE meta[property='og:image'] on every tested route.",
+    "Blog detail correctly overrides og:image to /api/og/blog/{slug}.png and case-study detail to /api/og/case/{slug}.png. og:type='article' set only on detail pages, 'website' elsewhere.",
+    "article:published_time + article:author + article:section all present on blog detail — good for structured social sharing.",
+    "robots.txt content is emitted correctly (Disallow: /admin, /api/admin, plus Sitemap URL). Emergent proxy prepends Cloudflare content-signals block above ours — expected and acceptable per acceptance criteria."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_iteration6.py (new)"
+  ],
+  "success_rate": {"backend": "100% (13/13)", "frontend": "100% (10/10 routes verified)"},
+  "test_credentials": "admin@leadtroopers.com / LeadTroopers@2026 (from /app/memory/test_credentials.md)",
+  "seed_data_creation": "One TEST_ prefixed lead + one timestamped test newsletter subscriber created during regression. Idempotent; no cleanup required.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "SEO iteration 6 fully verified. Backend tests: run with `REACT_APP_BACKEND_URL=<preview URL> pytest /app/backend/tests/test_iteration6.py`. Important: emergent preview proxy overrides Cache-Control on /api/* to no-store — test asserts header presence only, verify actual values against localhost:8001 origin if needed. Sitemap URL count = 8 static + N blog + M case (currently 10 + 13 = 31); if seed changes, count auto-adjusts (test uses live counts). Blog/case slugs are discovered dynamically from /api/blog/posts and /api/case-studies. Frontend meta assertions rely on data-testid-independent DOM query for meta[property=...] — no data-testid needed because these are <head> tags rendered by react-helmet-async.",
+  "verification_details": {
+    "backend": {
+      "og_default_png_bytes": 34387,
+      "og_default_content_type": "image/png",
+      "og_blog_valid_slug_200": true,
+      "og_blog_nonexistent_slug_404": true,
+      "og_case_mera_doctor_200": true,
+      "og_case_nonexistent_404": true,
+      "sitemap_url_count": 31,
+      "sitemap_static_routes_present": ["/", "/about", "/services", "/case-studies", "/healthcare-leads", "/blog", "/newsletter", "/contact"],
+      "sitemap_loc_uses_SITE_URL": true,
+      "sitemap_all_have_lastmod_changefreq_priority": true,
+      "rss_item_count": 10,
+      "rss_language": "en-us",
+      "rss_atom_link_self_href_ends_with": "/api/rss.xml",
+      "rss_each_item_has_title_link_guid_pubDate_category_author_description": true,
+      "robots_txt_status": 200,
+      "robots_txt_contains_disallow_admin": true,
+      "robots_txt_contains_sitemap_url": true
+    },
+    "frontend_meta": {
+      "one_og_image_per_route": {
+        "/": true, "/about": true, "/services": true, "/case-studies": true,
+        "/blog": true, "/newsletter": true, "/contact": true,
+        "/healthcare-leads": true,
+        "/case-studies/mera-doctor": true,
+        "/blog/{first_slug}": true
+      },
+      "og_type_correct": {
+        "static_pages": "website",
+        "blog_detail": "article",
+        "case_study_detail": "article"
+      },
+      "canonical_link_present_all_routes": true,
+      "rss_alternate_link_present_all_routes": true,
+      "blog_detail_has_article_published_time": true,
+      "blog_detail_has_article_author": true,
+      "blog_detail_og_image_matches_slug": true,
+      "case_detail_og_image_matches_slug": true,
+      "home_description_contains_lead_generation": true
+    },
+    "regression": {
+      "leads_post_200": true,
+      "newsletter_subscribe_200": true,
+      "blog_posts_list_ok": true,
+      "case_studies_list_ok": true,
+      "admin_login_ok": true,
+      "console_errors_observed": 0
+    }
+  }
+}

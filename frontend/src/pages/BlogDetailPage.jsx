@@ -5,6 +5,7 @@ import { marked } from "marked";
 import { ArrowUpRight, Clock, ChevronLeft } from "lucide-react";
 import { API } from "@/lib/api";
 import PageHeader from "@/components/PageHeader";
+import Seo from "@/components/Seo";
 
 marked.setOptions({ headerIds: true, mangle: false });
 
@@ -51,6 +52,13 @@ export default function BlogDetailPage() {
 
   return (
     <>
+      <Seo
+        title={`${p.title} · Lead Troopers`}
+        description={p.excerpt || p.title}
+        image={`${process.env.REACT_APP_BACKEND_URL}/api/og/blog/${p.slug}.png`}
+        type="article"
+        article={{ publishedTime: p.created_at, author: p.author, section: p.category }}
+      />
       <PageHeader kicker={`Journal · ${p.category}`} title={p.title} />
 
       <section className="pt-6 pb-16">

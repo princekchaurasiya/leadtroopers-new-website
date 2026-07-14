@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import PageHeader from "@/components/PageHeader";
 import { fetchCaseStudy, fetchCaseStudies } from "@/lib/api";
 import CountUp from "@/components/CountUp";
+import Seo from "@/components/Seo";
 import { ArrowUpRight, MapPin, Phone, Clock, Loader2 } from "lucide-react";
 
 export default function CaseStudyDetailPage() {
@@ -37,6 +38,13 @@ export default function CaseStudyDetailPage() {
 
   return (
     <>
+      <Seo
+        title={`${c.client}: ${c.headline} · Lead Troopers Case Study`}
+        description={c.results || c.challenge || `${c.industry} case study — ${c.client}`}
+        image={`${process.env.REACT_APP_BACKEND_URL}/api/og/case/${c.slug}.png`}
+        type="article"
+        article={{ section: c.industry }}
+      />
       <PageHeader kicker={`Case Study · ${c.industry}`} title={`${c.client}: ${c.headline}`} />
 
       <section className="py-16">

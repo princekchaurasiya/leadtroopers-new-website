@@ -8,10 +8,12 @@ import Pricing from "@/components/Pricing";
 import CtaBanner from "@/components/CtaBanner";
 import PartnerBadges from "@/components/PartnerBadges";
 import ClientMarquee from "@/components/ClientMarquee";
+import Seo from "@/components/Seo";
 
 export default function HomePage() {
   return (
     <>
+      <Seo />
       <Hero />
       <ClientMarquee />
       <WhyUs />

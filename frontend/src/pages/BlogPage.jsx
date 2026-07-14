@@ -4,6 +4,7 @@ import PageHeader from "@/components/PageHeader";
 import { API } from "@/lib/api";
 import axios from "axios";
 import NewsletterForm from "@/components/NewsletterForm";
+import Seo from "@/components/Seo";
 import { Search, ArrowUpRight, Clock } from "lucide-react";
 
 export default function BlogPage() {
@@ -33,6 +34,7 @@ export default function BlogPage() {
 
   return (
     <>
+      <Seo />
       <PageHeader kicker="Journal" title="The Lead Troopers Dispatch." sub="Long-form essays on lead generation, media buying, web & app development, SEO — and how to build compounding growth engines." />
 
       <section className="py-16">

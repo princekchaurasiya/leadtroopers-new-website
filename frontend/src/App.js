@@ -1,6 +1,7 @@
 import "@/App.css";
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import { useEffect } from "react";
+import { HelmetProvider } from "react-helmet-async";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import FloatingWhatsApp from "@/components/FloatingWhatsApp";
@@ -42,25 +43,27 @@ function Layout({ hideChrome, children }) {
 
 export default function App() {
   return (
-    <div className="App">
-      <BrowserRouter>
-        <SmoothScroll />
-        <ScrollToTop />
-        <Routes>
-          <Route path="/" element={<Layout><HomePage /></Layout>} />
-          <Route path="/about" element={<Layout><AboutPage /></Layout>} />
-          <Route path="/services" element={<Layout><ServicesPage /></Layout>} />
-          <Route path="/services/:slug" element={<Layout><ServiceDetailPage /></Layout>} />
-          <Route path="/case-studies" element={<Layout><CaseStudiesPage /></Layout>} />
-          <Route path="/case-studies/:slug" element={<Layout><CaseStudyDetailPage /></Layout>} />
-          <Route path="/healthcare-leads" element={<Layout><HealthcareLeadsPage /></Layout>} />
-          <Route path="/blog" element={<Layout><BlogPage /></Layout>} />
-          <Route path="/blog/:slug" element={<Layout><BlogDetailPage /></Layout>} />
-          <Route path="/contact" element={<Layout><ContactPage /></Layout>} />
-          <Route path="/newsletter" element={<Layout><NewsletterPage /></Layout>} />
-          <Route path="/admin" element={<Layout hideChrome><AdminPage /></Layout>} />
-        </Routes>
-      </BrowserRouter>
-    </div>
+    <HelmetProvider>
+      <div className="App">
+        <BrowserRouter>
+          <SmoothScroll />
+          <ScrollToTop />
+          <Routes>
+            <Route path="/" element={<Layout><HomePage /></Layout>} />
+            <Route path="/about" element={<Layout><AboutPage /></Layout>} />
+            <Route path="/services" element={<Layout><ServicesPage /></Layout>} />
+            <Route path="/services/:slug" element={<Layout><ServiceDetailPage /></Layout>} />
+            <Route path="/case-studies" element={<Layout><CaseStudiesPage /></Layout>} />
+            <Route path="/case-studies/:slug" element={<Layout><CaseStudyDetailPage /></Layout>} />
+            <Route path="/healthcare-leads" element={<Layout><HealthcareLeadsPage /></Layout>} />
+            <Route path="/blog" element={<Layout><BlogPage /></Layout>} />
+            <Route path="/blog/:slug" element={<Layout><BlogDetailPage /></Layout>} />
+            <Route path="/contact" element={<Layout><ContactPage /></Layout>} />
+            <Route path="/newsletter" element={<Layout><NewsletterPage /></Layout>} />
+            <Route path="/admin" element={<Layout hideChrome><AdminPage /></Layout>} />
+          </Routes>
+        </BrowserRouter>
+      </div>
+    </HelmetProvider>
   );
 }

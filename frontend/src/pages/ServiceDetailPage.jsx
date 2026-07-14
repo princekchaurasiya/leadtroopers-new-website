@@ -2,6 +2,7 @@ import { useParams, Link, Navigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { ArrowUpRight, Check, PhoneCall, HelpCircle } from "lucide-react";
 import PageHeader from "@/components/PageHeader";
+import Seo from "@/components/Seo";
 import { SERVICES, getService } from "@/data/services";
 
 export default function ServiceDetailPage() {
@@ -12,6 +13,10 @@ export default function ServiceDetailPage() {
 
   return (
     <>
+      <Seo
+        title={`${s.hero.headline} · Lead Troopers`}
+        description={s.hero.sub}
+      />
       <PageHeader kicker={`Service · ${s.code}`} title={s.hero.headline} sub={s.hero.sub} />
 
       <section className="py-20 border-b border-white/10">
