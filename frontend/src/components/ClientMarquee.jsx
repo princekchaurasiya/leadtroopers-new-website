@@ -1,13 +1,16 @@
 import { SiGoogle, SiMeta, SiShopify, SiHubspot, SiZoho, SiStripe, SiIntercom, SiMailchimp, SiTiktok, SiInstagram, SiYoutube } from "react-icons/si";
 import Marquee from "react-fast-marquee";
-import { Stethoscope, PhoneCall, HeartPulse, Building2, Wrench } from "lucide-react";
+import { Stethoscope, PhoneCall, HeartPulse, Building2, Wrench, Truck, Siren } from "lucide-react";
 
 const clients = [
   { name: "Mera Doctor", tag: "Home visits · Ambulance · Labs · ECG & X-Ray", icon: Stethoscope },
   { name: "CallaDoctors", tag: "Doctor on-call · Andheri West · 24/7", icon: PhoneCall },
   { name: "Doconnect", tag: "Home visits · 11 Mumbai neighbourhoods", icon: HeartPulse },
+  { name: "SK Ambulance", tag: "24/7 online ambulance booking · Mumbai", icon: Siren },
   { name: "Roy Enterprises", tag: "AC repair · Installation · AMC · Appliance", icon: Wrench },
+  { name: "Express Kart Logistics", tag: "Last-mile · Warehouse · Franchise · Pan-India", icon: Truck },
   { name: "Nagvi Elevators", tag: "Installation · AMC · Modernization", icon: Building2 },
+  { name: "Konet Elevator", tag: "Installation · Maintenance · Modernization · Mumbai", icon: Building2 },
   { name: "Lilawati Diagnostics", tag: "Lab tests · Home collection", icon: Stethoscope },
   { name: "TechFlow", tag: "B2B SaaS", icon: HeartPulse },
   { name: "BuildRight Realty", tag: "Real estate", icon: Building2 },

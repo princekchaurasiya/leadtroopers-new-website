@@ -1,13 +1,16 @@
 import PageHeader from "@/components/PageHeader";
 import PartnerBadges from "@/components/PartnerBadges";
-import { MapPin, Phone, Mail, Stethoscope, PhoneCall, HeartPulse, Building2, Wrench } from "lucide-react";
+import { MapPin, Phone, Mail, Stethoscope, PhoneCall, HeartPulse, Building2, Wrench, Truck, Siren } from "lucide-react";
 
 const featuredClients = [
   { n: "Mera Doctor", d: "Doctor home visits · Ambulance booking · Lab tests · ECG & X-Ray", icon: Stethoscope, slug: "mera-doctor" },
   { n: "CallaDoctors", d: "Doctor on-call · Home visit healthcare", icon: PhoneCall, slug: "calladoctors" },
   { n: "Doconnect", d: "Doctor home visit & healthcare platform", icon: HeartPulse, slug: "doconnect" },
+  { n: "SK Ambulance", d: "24/7 online ambulance booking · ALS · BLS · PTA · Mumbai", icon: Siren, slug: "sk-ambulance" },
   { n: "Roy Enterprises", d: "AC repair · Installation · Gas refilling · Appliance AMC", icon: Wrench, slug: "roy-enterprises" },
+  { n: "Express Kart Logistics", d: "Last-mile delivery · Warehouse hubs · Franchise · Pan-India", icon: Truck, slug: "express-kart-logistics" },
   { n: "Nagvi Elevators", d: "Elevator installation · Modernization · AMC", icon: Building2, slug: "nagvi-elevators" },
+  { n: "Konet Elevator", d: "Installation · Maintenance · Modernization · 24/7 emergency", icon: Building2, slug: "konet-elevator" },
 ];
 
 const team = [

@@ -1,0 +1,38 @@
+{
+  "summary": "Frontend-only smoke test after removal of <Hero3D /> Three.js canvas from Hero.jsx. Verified hero renders with CSS gradient orbs (no <canvas>), headline/CTAs/stats visible, navigation to all pages works, and zero console/page errors (including no three.js/@react-three/fiber import errors).",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [],
+  "action_items": [
+    "OPTIONAL cleanup (non-blocking): /app/frontend/src/components/Hero3D.jsx still exists but is no longer imported anywhere. Consider deleting the file to remove dead code and the @react-three/fiber + three dependencies from package.json to reduce bundle size."
+  ],
+  "critical_code_review_comments": [
+    "Hero3D.jsx is an orphaned file (0 imports). Recommend removing the file plus @react-three/fiber and three from package.json to trim the bundle.",
+    "Hero.jsx is well-structured and lightweight (~125 lines). CSS-only orbs via radial-gradient + blur are GPU-friendly; no jank observed."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A (skipped per request)", "frontend": "100%"},
+  "seed_data_creation": "None",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Hero3D removal verified. If Hero3D.jsx and three/react-three-fiber deps are removed later, re-run home-page smoke test to confirm build still succeeds and no leftover imports crash the app.",
+  "verification_details": {
+    "canvas_inside_hero": 0,
+    "canvas_anywhere_on_page": 0,
+    "headline_visible": true,
+    "primary_cta_visible_and_labeled": "Start Your Campaign",
+    "secondary_cta_visible_and_labeled": "See Our Results",
+    "stats_rendered": ["Leads Deployed", "Revenue Driven", "Websites Built", "Apps Deployed", "Client Retention", "Optimization"],
+    "navigation_verified": ["/about", "/services", "/case-studies", "/blog", "/contact", "/"],
+    "console_errors_total": 0,
+    "page_errors_total": 0,
+    "three_related_errors": 0
+  }
+}

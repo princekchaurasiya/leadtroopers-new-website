@@ -1,7 +1,6 @@
 import { motion } from "framer-motion";
 import { ArrowUpRight, ChevronDown } from "lucide-react";
 import { Link } from "react-router-dom";
-import Hero3D from "./Hero3D";
 import { HERO } from "@/constants/testIds";
 import CountUp from "./CountUp";
 import { capture } from "@/lib/analytics";
@@ -19,10 +18,15 @@ const stats = [
 
 export default function Hero() {
   return (
-    <section data-testid={HERO.root} className="relative min-h-[100svh] pt-[72px] overflow-hidden">
+    <section data-testid={HERO.root} className="relative min-h-[100svh] pt-[72px] overflow-hidden bg-[#0A1628]">
       <div className="absolute inset-0 dot-grid opacity-30" aria-hidden />
-      <div className="absolute inset-0 bg-gradient-to-b from-transparent via-[#0A1628]/30 to-[#0A1628]" aria-hidden />
-      <div className="absolute inset-0"><Hero3D /></div>
+      {/* Ambient light orbs — GPU-friendly replacement for 3D scene */}
+      <div className="absolute inset-0 pointer-events-none" aria-hidden>
+        <div className="absolute -top-40 -left-32 h-[520px] w-[520px] rounded-full opacity-40 blur-[120px]" style={{ background: "radial-gradient(circle at center, #F5A623 0%, transparent 70%)" }} />
+        <div className="absolute top-1/3 -right-40 h-[600px] w-[600px] rounded-full opacity-35 blur-[140px]" style={{ background: "radial-gradient(circle at center, #00D4AA 0%, transparent 70%)" }} />
+        <div className="absolute bottom-0 left-1/3 h-[420px] w-[420px] rounded-full opacity-25 blur-[110px]" style={{ background: "radial-gradient(circle at center, #1E3A5F 0%, transparent 70%)" }} />
+      </div>
+      <div className="absolute inset-0 bg-gradient-to-b from-transparent via-[#0A1628]/40 to-[#0A1628]" aria-hidden />
 
       <div className="relative z-10 mx-auto max-w-[1400px] px-6 lg:px-10 pt-16 lg:pt-24">
         <motion.div
