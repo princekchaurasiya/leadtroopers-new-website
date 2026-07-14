@@ -52,3 +52,29 @@ export async function deletePost(id) {
   const { data } = await api.delete(`/admin/blog/posts/${id}`);
   return data;
 }
+
+// ---------- Case Studies ----------
+export async function fetchCaseStudies() {
+  const { data } = await api.get("/case-studies");
+  return data;
+}
+export async function fetchCaseStudy(slug) {
+  const { data } = await api.get(`/case-studies/${slug}`);
+  return data;
+}
+export async function fetchAdminCaseStudies() {
+  const { data } = await api.get("/admin/case-studies");
+  return data;
+}
+export async function createCaseStudy(payload) {
+  const { data } = await api.post("/admin/case-studies", payload);
+  return data;
+}
+export async function updateCaseStudy(slug, payload) {
+  const { data } = await api.put(`/admin/case-studies/${slug}`, payload);
+  return data;
+}
+export async function deleteCaseStudy(slug) {
+  const { data } = await api.delete(`/admin/case-studies/${slug}`);
+  return data;
+}

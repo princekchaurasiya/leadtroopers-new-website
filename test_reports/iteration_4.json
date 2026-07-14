@@ -1,0 +1,66 @@
+{
+  "summary": "Iteration 4 verification of (1) Resend email wiring via BackgroundTasks on POST /api/leads and (2) case studies MongoDB migration + admin CRUD. All 12 pytest cases passed and full frontend flow verified end-to-end (public listing, industry filter, detail page, admin dashboard CRUD).",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_iteration4.py",
+    "/app/test_reports/pytest/iteration4_results.xml"
+  ],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "server.py is 533 lines and getting large — consider splitting into routers/{leads,blog,case_studies,admin,email}.py to keep files under 700 lines and improve maintainability.",
+    "Rate-limit bucket _rate_buckets is in-process only; will not work correctly across multiple uvicorn workers. Fine for single-worker current setup, but flag if scaling horizontally.",
+    "send_email swallows all exceptions with logger.error and returns None. Good for background usage, but the response payload sends contact_email=lead.email as reply_to on the admin notification — verify this maps correctly to Reply-To in Resend proxy (currently unverified from proxy side).",
+    "CaseStudyPayload uses `extra=allow` which is intentional but means clients could pollute Mongo with arbitrary fields. Consider whitelisting nested keys or a max-depth guard for production."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_iteration4.py (new)"
+  ],
+  "success_rate": {"backend": "100% (12/12)", "frontend": "100%"},
+  "test_credentials": "admin@leadtroopers.com / LeadTroopers@2026 (from /app/memory/test_credentials.md)",
+  "seed_data_creation": "None persistent — all test-created case studies were prefixed TEST_ and cleaned up in same test.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Iteration 4 features fully verified. Rate limit 5/10min per IP; use X-Forwarded-For with unique values in future lead-related tests. Email sends are backgrounded and log to /var/log/supervisor/backend.err.log as 'HTTP Request: POST https://integrations.emergentagent.com/api/v1/email/send \"HTTP/1.1 202 Accepted\"'. Case study seed on startup is idempotent (only inserts missing slugs).",
+  "verification_details": {
+    "resend_email_wiring": {
+      "post_leads_returns_200_with_lead": true,
+      "response_time_under_2s": true,
+      "two_emails_202_accepted_per_lead": true,
+      "verified_via_backend_log": "/var/log/supervisor/backend.err.log — two POSTs to integrations.emergentagent.com/api/v1/email/send returning 202 Accepted per lead at 10:34:37",
+      "honeypot_returns_200_source_honeypot_dropped_no_email": true,
+      "honeypot_lead_not_stored_in_db": true
+    },
+    "case_studies_backend": {
+      "get_case_studies_returns_13": 13,
+      "get_case_studies_industry_healthcare_count": 6,
+      "note_healthcare_actual_vs_prd": "PRD said 3 healthcare items (mera-doctor/calladoctors/doconnect); seed file actually contains 6 (also sk-ambulance, healthfirst-clinic, lilawati-diagnostics). Not a bug — updated seed. Test verifies mera-doctor is present.",
+      "get_slug_mera_doctor_ok": true,
+      "get_slug_not_found_404": true,
+      "no_mongo_id_in_response": true,
+      "admin_endpoints_401_without_jwt": true,
+      "admin_crud_full_cycle_works": true,
+      "duplicate_slug_returns_409": true
+    },
+    "case_studies_frontend": {
+      "public_grid_renders_13_cards": true,
+      "filter_healthcare_shows_6_cards": true,
+      "detail_page_renders_all_sections": ["headline", "kpis", "challenge", "strategy", "results", "contact", "testimonial", "similar_missions"],
+      "admin_dashboard_has_3_tabs": ["admin-tab-leads", "admin-tab-blog", "admin-tab-cases"],
+      "admin_case_table_shows_13_rows": true,
+      "new_case_study_opens_json_editor_with_template": true,
+      "invalid_json_shows_error_toast": "Invalid JSON: Expected property name or '}' in JSON at position 1 (line 1 column 2)",
+      "valid_json_creates_case_study_visible_in_list": true,
+      "delete_removes_from_list_and_shows_toast": true,
+      "console_errors_related_to_caseStudies_js": 0,
+      "page_errors": 0
+    }
+  }
+}

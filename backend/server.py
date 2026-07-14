@@ -1,4 +1,4 @@
-from fastapi import FastAPI, APIRouter, HTTPException, Depends, Request
+from fastapi import FastAPI, APIRouter, HTTPException, Depends, Request, BackgroundTasks
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
@@ -114,6 +114,24 @@ class BlogPost(BaseModel):
     reading_time_min: int = 5
     created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
     updated_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+
+
+class CaseStudyPayload(BaseModel):
+    """Nested-structure friendly — everything except slug/client/industry is a flexible dict/list."""
+    model_config = ConfigDict(extra="allow")
+    slug: str = Field(min_length=1, max_length=120)
+    client: str = Field(min_length=1, max_length=200)
+    industry: str = Field(min_length=1, max_length=80)
+    hero_image: str = ""
+    headline: str = ""
+    kpis: List[dict] = []
+    challenge: str = ""
+    strategy: List[list] = []
+    results: str = ""
+    testimonial: Optional[dict] = None
+    contact: Optional[dict] = None
+    tests: Optional[List[dict]] = None
+    extra_reviews: Optional[List[dict]] = None
 
 
 # ---------- Helpers ----------
@@ -236,7 +254,7 @@ async def health():
 
 
 @api_router.post("/leads", response_model=Lead)
-async def create_lead(payload: LeadCreate, request: Request):
+async def create_lead(payload: LeadCreate, request: Request, background_tasks: BackgroundTasks):
     # honeypot — silently drop bots but return a normal-looking response
     if payload.website:
         logger.info("Honeypot triggered")
@@ -247,8 +265,9 @@ async def create_lead(payload: LeadCreate, request: Request):
 
     lead = Lead(**{k: v for k, v in payload.model_dump().items() if k != "website"})
     await db.leads.insert_one(lead.model_dump())
-    await send_email(LEAD_NOTIFY_TO, f"New Lead: {lead.name} — {lead.company or 'Unknown'}", render_lead_notify(lead), reply_to=lead.email)
-    await send_email(lead.email, "Mission Received — Lead Troopers", render_lead_confirmation(lead))
+    # fire-and-forget emails so form submission stays snappy
+    background_tasks.add_task(send_email, LEAD_NOTIFY_TO, f"New Lead: {lead.name} — {lead.company or 'Unknown'}", render_lead_notify(lead), lead.email)
+    background_tasks.add_task(send_email, lead.email, "Mission Received — Lead Troopers", render_lead_confirmation(lead), None)
     return lead
 
 
@@ -376,6 +395,69 @@ async def admin_delete_post(post_id: str, email: str = Depends(require_admin)):
     return {"deleted": True}
 
 
+# ---------- Public case studies ----------
+@api_router.get("/case-studies")
+async def list_case_studies(industry: Optional[str] = None):
+    query: dict = {}
+    if industry and industry != "All":
+        query["industry"] = industry
+    docs = await db.case_studies.find(query, {"_id": 0}).sort("order", 1).to_list(500)
+    return docs
+
+
+@api_router.get("/case-studies/{slug}")
+async def get_case_study(slug: str):
+    doc = await db.case_studies.find_one({"slug": slug}, {"_id": 0})
+    if not doc:
+        raise HTTPException(status_code=404, detail="Case study not found")
+    return doc
+
+
+# ---------- Admin case studies ----------
+@api_router.get("/admin/case-studies")
+async def admin_list_case_studies(email: str = Depends(require_admin)):
+    docs = await db.case_studies.find({}, {"_id": 0}).sort("order", 1).to_list(500)
+    return docs
+
+
+@api_router.post("/admin/case-studies")
+async def admin_create_case_study(payload: CaseStudyPayload, email: str = Depends(require_admin)):
+    if await db.case_studies.find_one({"slug": payload.slug}):
+        raise HTTPException(status_code=409, detail="A case study with this slug already exists")
+    doc = payload.model_dump()
+    doc["id"] = str(uuid.uuid4())
+    doc["order"] = int(datetime.now(timezone.utc).timestamp())
+    doc["created_at"] = datetime.now(timezone.utc).isoformat()
+    doc["updated_at"] = doc["created_at"]
+    await db.case_studies.insert_one(doc)
+    doc.pop("_id", None)
+    return doc
+
+
+@api_router.put("/admin/case-studies/{slug}")
+async def admin_update_case_study(slug: str, payload: CaseStudyPayload, email: str = Depends(require_admin)):
+    existing = await db.case_studies.find_one({"slug": slug})
+    if not existing:
+        raise HTTPException(status_code=404, detail="Case study not found")
+    doc = payload.model_dump()
+    doc["updated_at"] = datetime.now(timezone.utc).isoformat()
+    # keep existing id + created_at + order
+    doc["id"] = existing.get("id") or str(uuid.uuid4())
+    doc["order"] = existing.get("order", 0)
+    doc["created_at"] = existing.get("created_at", doc["updated_at"])
+    await db.case_studies.replace_one({"slug": slug}, doc)
+    doc.pop("_id", None)
+    return doc
+
+
+@api_router.delete("/admin/case-studies/{slug}")
+async def admin_delete_case_study(slug: str, email: str = Depends(require_admin)):
+    res = await db.case_studies.delete_one({"slug": slug})
+    if res.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Case study not found")
+    return {"deleted": True}
+
+
 # ---------- Startup: seed admin & blog ----------
 @app.on_event("startup")
 async def seed():
@@ -411,6 +493,28 @@ async def seed():
         )
         await db.blog_posts.insert_one(post.model_dump())
     logger.info(f"Blog seed complete. Total posts: {await db.blog_posts.count_documents({})}")
+
+    # case studies (seed from JSON file — only for missing slugs)
+    try:
+        seed_path = ROOT_DIR / "case_studies_seed.json"
+        if seed_path.exists():
+            import json as _json
+            with open(seed_path, "r") as f:
+                seed_cases = _json.load(f)
+            for i, cs in enumerate(seed_cases):
+                if not cs.get("slug"):
+                    continue
+                if await db.case_studies.find_one({"slug": cs["slug"]}):
+                    continue
+                doc = dict(cs)
+                doc["id"] = str(uuid.uuid4())
+                doc["order"] = i
+                doc["created_at"] = datetime.now(timezone.utc).isoformat()
+                doc["updated_at"] = doc["created_at"]
+                await db.case_studies.insert_one(doc)
+        logger.info(f"Case study seed complete. Total: {await db.case_studies.count_documents({})}")
+    except Exception as e:
+        logger.error(f"Case study seed failed: {e}")
 
 
 @app.on_event("shutdown")
