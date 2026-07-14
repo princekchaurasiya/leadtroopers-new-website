@@ -1,0 +1,85 @@
+{
+  "summary": "Iteration 5 covers (a) backend refactor regression across ~10 new modules, (b) new /api/newsletter/subscribe endpoint (honeypot, idempotency, background email, rate limit), (c) admin newsletter list/delete, (d) frontend NewsletterForm in footer/blog-sidebar/newsletter-page, and (e) Calendly→WhatsApp swap on /contact. 30/30 pytest cases passed. All targeted frontend flows work end-to-end. No console/page errors on any tested route. No blocking issues.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "GET /api/blog/posts/deploy-test-launch", "issue": "Slug listed in review_request does not exist in blog seed — 404. `deploy-test-launch` is only a case-study slug (also not present — closest is `mera-doctor`). Not a bug in code, but the acceptance criteria's example slug is stale. Tests were adapted to use dynamically discovered slugs."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_iteration5.py",
+    "/app/test_reports/pytest/iteration5_results.xml"
+  ],
+  "action_items": [
+    "(Optional) If a 'deploy-test-launch' blog/case-study demo entry was expected, seed it in seed.py — otherwise remove that slug from the acceptance-criteria doc.",
+    "(Optional) Reset in-memory rate-limit buckets on app startup — currently persist across hot-reload, which can occasionally taint dev testing."
+  ],
+  "critical_code_review_comments": [
+    "server.py successfully slimmed from 533 → ~40 lines. Routers split cleanly by domain — good separation of concerns. All endpoints still mounted under a single /api APIRouter, which preserves ingress routing.",
+    "Newsletter rate-limit key `news:{ip}` and lead key `lead:{ip}` use separate buckets in _buckets dict — verified via test_newsletter_and_leads_have_separate_buckets: 6th newsletter call from an IP returns 429 while a fresh /api/leads POST from the same IP succeeds.",
+    "NewsletterSubscribe.email uses EmailStr (Pydantic) so invalid emails return 422 automatically — good. Honeypot 'website' field is checked BEFORE rate-limit consumption, so bots don't burn a legit user's bucket. Correct.",
+    "admin_delete_subscriber lowercases the path param before matching → case-insensitive delete works (verified).",
+    "Rate-limit bucket is still in-process only (rate_limit.py). Fine for single uvicorn worker, will not work across horizontal scaling. Pre-existing note from iteration 4.",
+    "config.py has hardcoded ADMIN_PASSWORD default 'LeadTroopers@2026'. Acceptable for dev but flag for prod — should be required env with no fallback."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_iteration5.py (new)"
+  ],
+  "success_rate": {"backend": "100% (30/30)", "frontend": "100%"},
+  "test_credentials": "admin@leadtroopers.com / LeadTroopers@2026 (from /app/memory/test_credentials.md)",
+  "seed_data_creation": "Each test creates TEST_-prefixed leads/subscribers with unique UUIDs; newsletter subscribers not explicitly cleaned but idempotent and prefixed for identification. Admin delete-subscriber test cleans its own row.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Iteration 5 refactor + newsletter fully verified. To test /api/newsletter/subscribe: rate limit is 5 per IP per 10 min under key 'news:{ip}' — use unique X-Forwarded-For per test. Honeypot field is `website`. Duplicate email returns {already_subscribed: true} without inserting or re-emailing. Backend logs at /var/log/supervisor/backend.err.log show one 202 to integrations.emergentagent.com/api/v1/email/send per new subscription. Frontend forms live at data-testid `newsletter-form-{footer|blog-sidebar|newsletter-page}` with success state `newsletter-success-{source}`. Calendly iframe fully removed from /contact — replaced by `[data-testid=contact-whatsapp-cta]` opening wa.me/919594260575 in new tab.",
+  "verification_details": {
+    "backend_refactor_regression": {
+      "health_ok": true,
+      "root_ok": true,
+      "blog_posts_count": 10,
+      "case_studies_count": 13,
+      "admin_login_returns_jwt": true,
+      "all_admin_endpoints_require_jwt": true,
+      "leads_honeypot_still_drops_source_honeypot": true
+    },
+    "newsletter_subscribe": {
+      "new_email_returns_subscribed_true_already_false": true,
+      "duplicate_email_returns_already_subscribed_true": true,
+      "honeypot_returns_subscribed_false_no_email_sent": true,
+      "invalid_email_returns_422": true,
+      "background_email_sent_via_emergent_proxy": true
+    },
+    "newsletter_rate_limit": {
+      "5_calls_pass_from_same_ip": true,
+      "6th_call_returns_429": true,
+      "news_bucket_isolated_from_lead_bucket": true
+    },
+    "newsletter_admin": {
+      "list_without_jwt_401": true,
+      "list_with_jwt_returns_rows_with_email_source_created_at_status": true,
+      "no_mongo_id_leak": true,
+      "delete_returns_deleted_true": true,
+      "delete_nonexistent_returns_404": true,
+      "delete_case_insensitive": true
+    },
+    "frontend": {
+      "newsletter_page_route_renders": true,
+      "hero_h1_matches_playbook_copy": true,
+      "footer_newsletter_form_submits_and_shows_success": true,
+      "blog_sidebar_newsletter_form_present_and_submits": true,
+      "old_subscribe_link_to_contact_removed_from_blog_sidebar": true,
+      "contact_whatsapp_cta_present": true,
+      "contact_whatsapp_href_correct": "https://wa.me/919594260575?text=...",
+      "contact_whatsapp_opens_new_tab": true,
+      "calendly_iframe_count_on_contact": 0,
+      "routes_load_200": ["/", "/about", "/services", "/case-studies", "/case-studies/mera-doctor", "/blog", "/newsletter", "/contact"],
+      "admin_login_and_3_tabs_work": true,
+      "console_errors_across_tested_pages": 0,
+      "page_errors_across_tested_pages": 0
+    }
+  }
+}

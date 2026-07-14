@@ -78,3 +78,9 @@ export async function deleteCaseStudy(slug) {
   const { data } = await api.delete(`/admin/case-studies/${slug}`);
   return data;
 }
+
+// ---------- Newsletter ----------
+export async function subscribeNewsletter(payload) {
+  const { data } = await api.post("/newsletter/subscribe", payload);
+  return data;
+}

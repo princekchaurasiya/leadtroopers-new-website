@@ -17,6 +17,7 @@ import HealthcareLeadsPage from "@/pages/HealthcareLeadsPage";
 import BlogPage from "@/pages/BlogPage";
 import BlogDetailPage from "@/pages/BlogDetailPage";
 import ContactPage from "@/pages/ContactPage";
+import NewsletterPage from "@/pages/NewsletterPage";
 import AdminPage from "@/pages/AdminPage";
 
 function ScrollToTop() {
@@ -56,6 +57,7 @@ export default function App() {
           <Route path="/blog" element={<Layout><BlogPage /></Layout>} />
           <Route path="/blog/:slug" element={<Layout><BlogDetailPage /></Layout>} />
           <Route path="/contact" element={<Layout><ContactPage /></Layout>} />
+          <Route path="/newsletter" element={<Layout><NewsletterPage /></Layout>} />
           <Route path="/admin" element={<Layout hideChrome><AdminPage /></Layout>} />
         </Routes>
       </BrowserRouter>

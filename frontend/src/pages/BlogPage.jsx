@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import PageHeader from "@/components/PageHeader";
 import { API } from "@/lib/api";
 import axios from "axios";
+import NewsletterForm from "@/components/NewsletterForm";
 import { Search, ArrowUpRight, Clock } from "lucide-react";
 
 export default function BlogPage() {
@@ -53,7 +54,7 @@ export default function BlogPage() {
             <div className="glass rounded-2xl p-5">
               <div className="font-mono-accent text-[#F5A623]">Newsletter</div>
               <p className="mt-2 text-sm text-white/70">Join 5,000+ marketers getting weekly intel from the command deck.</p>
-              <Link to="/contact" className="mt-4 inline-flex items-center justify-center rounded-full bg-[#F5A623] px-4 py-2 text-xs font-semibold text-[#0A1628] hover:bg-[#FFB800]">Subscribe →</Link>
+              <div className="mt-4"><NewsletterForm variant="stacked" source="blog-sidebar" /></div>
             </div>
           </aside>
 

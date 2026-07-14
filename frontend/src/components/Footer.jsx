@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { Instagram, Linkedin, Twitter, Youtube, MapPin, Phone, Mail } from "lucide-react";
+import NewsletterForm from "./NewsletterForm";
 
 export default function Footer() {
   return (
@@ -27,7 +28,7 @@ export default function Footer() {
             {[
               ["Home", "/"], ["About", "/about"], ["Services", "/services"],
               ["Case Studies", "/case-studies"], ["Healthcare", "/healthcare-leads"],
-              ["Journal", "/blog"], ["Contact", "/contact"],
+              ["Journal", "/blog"], ["Newsletter", "/newsletter"], ["Contact", "/contact"],
             ].map(([l, to]) => (
               <li key={to}><Link to={to} className="text-white/70 hover:text-white hover-line">{l}</Link></li>
             ))}
@@ -47,9 +48,11 @@ export default function Footer() {
         </div>
 
         <div>
-          <div className="font-mono-accent text-white/50 mb-4">Command Center</div>
-          <ul className="space-y-3 text-sm text-white/80">
-            <li className="flex gap-3"><MapPin className="h-4 w-4 mt-1 text-[#F5A623]" /> WeWork Malad, Mumbai, MH, India</li>
+          <div className="font-mono-accent text-white/50 mb-4">Field Notes</div>
+          <p className="text-sm text-white/70 leading-relaxed mb-4">Bi-weekly lead-gen tactics. No spam.</p>
+          <NewsletterForm variant="stacked" source="footer" />
+          <ul className="mt-6 space-y-3 text-sm text-white/80">
+            <li className="flex gap-3"><MapPin className="h-4 w-4 mt-1 text-[#F5A623]" /> WeWork Malad, Mumbai</li>
             <li className="flex gap-3"><Phone className="h-4 w-4 mt-1 text-[#F5A623]" /> <a href="tel:+919594260575" className="hover-line">+91 9594260575</a></li>
             <li className="flex gap-3"><Mail className="h-4 w-4 mt-1 text-[#F5A623]" /> <a href="mailto:hello@leadtroopers.com" className="hover-line">hello@leadtroopers.com</a></li>
           </ul>

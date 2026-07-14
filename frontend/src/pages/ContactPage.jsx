@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Check, Loader2, MapPin, Phone, Mail, Clock } from "lucide-react";
+import { Check, Loader2, MapPin, Phone, Mail, Clock, MessageCircle, ArrowUpRight } from "lucide-react";
 import PageHeader from "@/components/PageHeader";
 import { CONTACT } from "@/constants/testIds";
 import { createLead } from "@/lib/api";
@@ -145,9 +145,22 @@ export default function ContactPage() {
             </div>
             <div className="glass rounded-2xl p-6">
               <div className="font-mono-accent text-[#F5A623]">Book a Strategy Call</div>
-              <p className="mt-2 text-sm text-white/70">Skip the form. Pick a 30-minute slot directly.</p>
-              <div className="mt-4 rounded-xl overflow-hidden border border-white/10 aspect-[4/3]">
-                <iframe title="Calendly" src="https://calendly.com/leadtroopers" className="w-full h-full" loading="lazy" />
+              <p className="mt-2 text-sm text-white/70">Skip the form. Ping us on WhatsApp and pick a 30-minute slot.</p>
+              <a
+                data-testid="contact-whatsapp-cta"
+                href="https://wa.me/919594260575?text=Hi%20Lead%20Troopers%2C%20I%27d%20like%20to%20book%20a%2030-minute%20strategy%20call."
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => capture("contact_whatsapp_click", { source: "contact-page" })}
+                className="mt-4 group inline-flex items-center gap-3 rounded-full bg-[#25D366] px-5 py-3 text-sm font-semibold text-[#0A1628] hover:bg-[#1FBF5B] transition-colors"
+              >
+                <MessageCircle className="h-4 w-4" />
+                Message us on WhatsApp
+                <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              </a>
+              <div className="mt-4 flex items-center gap-3 text-xs text-white/50">
+                <span className="inline-flex h-2 w-2 rounded-full bg-[#00D4AA] shadow-[0_0_10px_#00D4AA]" />
+                Typical reply time: <b className="text-white/80">under 10 minutes</b> (Mon–Sat, 9 AM–8 PM IST)
               </div>
             </div>
           </div>
