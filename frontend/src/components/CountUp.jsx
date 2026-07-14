@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { useInView } from "framer-motion";
 
-export function useCountUp(target, { duration = 1600, decimals = 0 } = {}) {
+export function useCountUp(target, { duration = 1600, decimals } = {}) {
   const [value, setValue] = useState(0);
   const ref = useRef(null);
   const inView = useInView(ref, { once: true, margin: "-80px" });
+  const auto = decimals ?? (Number.isInteger(target) ? 0 : (String(target).split(".")[1] || "").length);
   useEffect(() => {
     if (!inView) return;
     let raf; const start = performance.now();
@@ -17,7 +18,7 @@ export function useCountUp(target, { duration = 1600, decimals = 0 } = {}) {
     raf = requestAnimationFrame(step);
     return () => cancelAnimationFrame(raf);
   }, [inView, target, duration]);
-  const display = decimals ? value.toFixed(decimals) : Math.round(value).toLocaleString("en-IN");
+  const display = auto ? value.toFixed(auto) : Math.round(value).toLocaleString("en-IN");
   return { ref, display };
 }
 

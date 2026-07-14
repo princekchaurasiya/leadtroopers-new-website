@@ -3,9 +3,9 @@ import Marquee from "react-fast-marquee";
 import { Stethoscope, PhoneCall, HeartPulse, Building2 } from "lucide-react";
 
 const clients = [
-  { name: "Mera Doctor", tag: "Home visits · Ambulance · Labs", icon: Stethoscope },
-  { name: "CallaDoctors", tag: "Doctor on-call · Home visits", icon: PhoneCall },
-  { name: "Doconnect", tag: "Healthcare platform", icon: HeartPulse },
+  { name: "Mera Doctor", tag: "Home visits · Ambulance · Labs · ECG & X-Ray", icon: Stethoscope },
+  { name: "CallaDoctors", tag: "Doctor on-call · Andheri West · 24/7", icon: PhoneCall },
+  { name: "Doconnect", tag: "Home visits · 11 Mumbai neighbourhoods", icon: HeartPulse },
   { name: "Nagvi Elevators", tag: "Installation · AMC · Modernization", icon: Building2 },
   { name: "Lilawati Diagnostics", tag: "Lab tests · Home collection", icon: Stethoscope },
   { name: "TechFlow", tag: "B2B SaaS", icon: HeartPulse },
