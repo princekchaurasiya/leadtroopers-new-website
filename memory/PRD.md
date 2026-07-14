@@ -39,6 +39,22 @@ Full-stack digital marketing + web/app dev + SEO for B2B, SaaS, real estate, hea
 - **Nav services dropdown** — full menu with icons and short descriptions
 - **Backend tests: 33/33 pass**
 
+## Iteration 3 (2026-07-14) — Hero perf fix
+- **Removed Three.js Canvas from Hero** (source of scroll lag: `useFrame` on 4 heavy meshes + `meshPhysicalMaterial` clearcoat/transmission)
+- Replaced with 3 CSS radial-gradient orbs — GPU-cheap, no per-frame JS
+- Deleted orphan `Hero3D.jsx`
+- **Frontend tests: 100% pass, 0 console errors**
+
+## Iteration 4 (2026-07-14) — Case Studies → MongoDB + Resend non-blocking
+- **Case Studies migrated to MongoDB** — 13 entries auto-seeded from `/app/backend/case_studies_seed.json` on startup (idempotent)
+- New public endpoints: `GET /api/case-studies`, `GET /api/case-studies/{slug}` (with optional `?industry=` filter)
+- New admin endpoints: `GET/POST/PUT/DELETE /api/admin/case-studies` (JWT required)
+- Frontend `CaseStudiesPage.jsx` + `CaseStudyDetailPage.jsx` now fetch from API (loading state, 404 → redirect)
+- Admin dashboard: new **Case Studies tab** with JSON-based CRUD editor + template scaffold
+- Deleted orphan `/app/frontend/src/data/caseStudies.js`
+- **Resend email hardening**: both admin notification and lead auto-reply now run via `BackgroundTasks` (non-blocking POST /api/leads); notify recipient switched to `admin@leadtroopers.com` (from `.env` `LEAD_NOTIFY_TO`)
+- **Backend tests: 12/12 pass · Frontend: 100%**
+
 ## Prioritized backlog
 ### P1
 - Replace placeholder Calendly URL (`https://calendly.com/leadtroopers`) with the client's real link in `ContactPage.jsx`
