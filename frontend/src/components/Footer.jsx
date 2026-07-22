@@ -27,7 +27,7 @@ export default function Footer() {
           <ul className="space-y-2 text-sm">
             {[
               ["Home", "/"], ["About", "/about"], ["Services", "/services"],
-              ["Case Studies", "/case-studies"], ["Healthcare", "/healthcare-leads"],
+              ["Case Studies", "/case-studies"], ["Products", "/products"], ["Healthcare", "/healthcare-leads"],
               ["Journal", "/blog"], ["Newsletter", "/newsletter"], ["Contact", "/contact"],
             ].map(([l, to]) => (
               <li key={to}><Link to={to} className="text-white/70 hover:text-white hover-line">{l}</Link></li>

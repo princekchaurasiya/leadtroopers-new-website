@@ -9,6 +9,7 @@ const links = [
   { to: "/", label: "Home", tid: NAV.linkHome },
   { to: "/about", label: "About", tid: NAV.linkAbout },
   { to: "/case-studies", label: "Case Studies", tid: NAV.linkCases },
+  { to: "/products", label: "Products", tid: NAV.linkProducts },
   { to: "/blog", label: "Journal", tid: NAV.linkBlog },
   { to: "/contact", label: "Contact", tid: NAV.linkContact },
 ];
@@ -83,6 +84,7 @@ export default function Navbar() {
           </div>
 
           <NavLink to="/case-studies" data-testid={NAV.linkCases} className={({ isActive }) => `hover-line text-sm font-medium ${isActive ? "text-[#F5A623]" : "text-white/80 hover:text-white"}`}>Case Studies</NavLink>
+          <NavLink to="/products" data-testid={NAV.linkProducts} className={({ isActive }) => `hover-line text-sm font-medium ${isActive ? "text-[#F5A623]" : "text-white/80 hover:text-white"}`}>Products</NavLink>
           <NavLink to="/blog" data-testid={NAV.linkBlog} className={({ isActive }) => `hover-line text-sm font-medium ${isActive ? "text-[#F5A623]" : "text-white/80 hover:text-white"}`}>Journal</NavLink>
           <NavLink to="/contact" data-testid={NAV.linkContact} className={({ isActive }) => `hover-line text-sm font-medium ${isActive ? "text-[#F5A623]" : "text-white/80 hover:text-white"}`}>Contact</NavLink>
         </nav>
@@ -115,6 +117,7 @@ export default function Navbar() {
                 </div>
               </details>
               <NavLink to="/case-studies" className={({ isActive }) => `text-lg font-display ${isActive ? "text-[#F5A623]" : "text-white/80"}`}>Case Studies</NavLink>
+              <NavLink to="/products" className={({ isActive }) => `text-lg font-display ${isActive ? "text-[#F5A623]" : "text-white/80"}`}>Products</NavLink>
               <NavLink to="/blog" className={({ isActive }) => `text-lg font-display ${isActive ? "text-[#F5A623]" : "text-white/80"}`}>Journal</NavLink>
               <NavLink to="/contact" className={({ isActive }) => `text-lg font-display ${isActive ? "text-[#F5A623]" : "text-white/80"}`}>Contact</NavLink>
               <Link to="/contact" className="mt-2 inline-flex items-center justify-center rounded-full bg-[#F5A623] px-5 py-3 text-sm font-semibold text-[#0A1628]">Deploy a Campaign →</Link>

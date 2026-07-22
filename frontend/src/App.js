@@ -19,11 +19,22 @@ import BlogPage from "@/pages/BlogPage";
 import BlogDetailPage from "@/pages/BlogDetailPage";
 import ContactPage from "@/pages/ContactPage";
 import NewsletterPage from "@/pages/NewsletterPage";
+import ProductsPage from "@/pages/ProductsPage";
+import ProductDetailPage from "@/pages/ProductDetailPage";
 import AdminPage from "@/pages/AdminPage";
 
 function ScrollToTop() {
-  const { pathname } = useLocation();
-  useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
+  const { pathname, hash } = useLocation();
+  useEffect(() => {
+    if (hash) {
+      const el = document.querySelector(hash);
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth", block: "start" });
+        return;
+      }
+    }
+    window.scrollTo(0, 0);
+  }, [pathname, hash]);
   return null;
 }
 
@@ -55,6 +66,8 @@ export default function App() {
             <Route path="/services/:slug" element={<Layout><ServiceDetailPage /></Layout>} />
             <Route path="/case-studies" element={<Layout><CaseStudiesPage /></Layout>} />
             <Route path="/case-studies/:slug" element={<Layout><CaseStudyDetailPage /></Layout>} />
+            <Route path="/products" element={<Layout><ProductsPage /></Layout>} />
+            <Route path="/products/:slug" element={<Layout><ProductDetailPage /></Layout>} />
             <Route path="/healthcare-leads" element={<Layout><HealthcareLeadsPage /></Layout>} />
             <Route path="/blog" element={<Layout><BlogPage /></Layout>} />
             <Route path="/blog/:slug" element={<Layout><BlogDetailPage /></Layout>} />

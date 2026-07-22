@@ -8,6 +8,7 @@ export const NAV = {
   linkHome: "nav-link-home",
   linkAbout: "nav-link-about",
   linkServices: "nav-link-services",
+  linkProducts: "nav-link-products",
   linkCases: "nav-link-cases",
   linkHealthcare: "nav-link-healthcare",
   linkBlog: "nav-link-blog",
