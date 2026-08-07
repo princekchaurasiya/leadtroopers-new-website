@@ -1,0 +1,13 @@
+{
+  "files": {
+    "main.css": "/leadtroopers-new-website/static/css/main.499cf786.css",
+    "main.js": "/leadtroopers-new-website/static/js/main.971617a6.js",
+    "index.html": "/leadtroopers-new-website/index.html",
+    "main.499cf786.css.map": "/leadtroopers-new-website/static/css/main.499cf786.css.map",
+    "main.971617a6.js.map": "/leadtroopers-new-website/static/js/main.971617a6.js.map"
+  },
+  "entrypoints": [
+    "static/css/main.499cf786.css",
+    "static/js/main.971617a6.js"
+  ]
+}
