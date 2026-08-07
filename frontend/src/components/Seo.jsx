@@ -1,7 +1,11 @@
 import { Helmet } from "react-helmet-async";
 import { useLocation } from "react-router-dom";
 
-const SITE_URL = process.env.REACT_APP_BACKEND_URL || "https://leadtroopers.com";
+const SITE_URL =
+  process.env.REACT_APP_SITE_URL ||
+  (process.env.PUBLIC_URL
+    ? `https://princekchaurasiya.github.io${process.env.PUBLIC_URL.replace(/\/$/, "")}`
+    : "https://leadtroopers.com");
 const DEFAULTS = {
   title: "Lead Troopers · A Lead Generation Command Center",
   description: "Precision-targeted lead generation for B2B — Meta & Google Ads, SEO, landing pages, CRM ops. Deployed 15,000+ leads and ₹12 Cr+ revenue for clients.",
