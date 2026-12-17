@@ -52,11 +52,27 @@ function Layout({ hideChrome, children }) {
   );
 }
 
+function resolveBasename() {
+  const raw = (process.env.PUBLIC_URL || "").trim();
+  if (!raw || raw === "." || raw === "./" || raw === "/") {
+    return "/";
+  }
+  if (/^https?:\/\//i.test(raw)) {
+    try {
+      return new URL(raw).pathname.replace(/\/+$/, "") || "/";
+    } catch {
+      return "/";
+    }
+  }
+  const cleaned = raw.replace(/^\.?\//, "").replace(/\/+$/, "");
+  return cleaned ? `/${cleaned}` : "/";
+}
+
 export default function App() {
   return (
     <HelmetProvider>
       <div className="App">
-        <BrowserRouter basename={process.env.PUBLIC_URL || "/"}>
+        <BrowserRouter basename={resolveBasename()}>
           <SmoothScroll />
           <ScrollToTop />
           <Routes>
