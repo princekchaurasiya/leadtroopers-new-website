@@ -60,7 +60,6 @@ export default function ExitIntent() {
                 Maybe later
               </button>
             </div>
-            <div className="mt-6 font-mono-accent text-white/40 text-[10px]">Only shown once per session</div>
           </motion.div>
         </motion.div>
       )}
