@@ -6,4 +6,4 @@ Disallow: /admin
 Disallow: /api/admin
 
 # Feeds & sitemap
-Sitemap: https://deploy-test-launch.emergent.host/api/sitemap.xml
+Sitemap: https://leadtroopers.com/api/sitemap.xml

@@ -56,7 +56,7 @@ export default function App() {
   return (
     <HelmetProvider>
       <div className="App">
-        <BrowserRouter basename={process.env.PUBLIC_URL}>
+        <BrowserRouter basename={process.env.PUBLIC_URL || "/"}>
           <SmoothScroll />
           <ScrollToTop />
           <Routes>

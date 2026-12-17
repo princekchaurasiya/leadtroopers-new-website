@@ -1,24 +1,40 @@
-"""Email service — Emergent-managed Resend proxy + HTML templates."""
+"""Email service — Resend API + HTML templates."""
 from typing import Optional
 import httpx
 
-from config import EMAIL_BASE_URL, EMAIL_KEY, EMAIL_FROM_NAME
+from config import RESEND_API_URL, RESEND_API_KEY, EMAIL_FROM, EMAIL_FROM_NAME
 from db import logger
 from models import Lead
 
 
-async def send_email(to: str, subject: str, html: str, reply_to: Optional[str] = None) -> Optional[str]:
-    if not EMAIL_KEY:
-        logger.warning("EMERGENT_EMAIL_KEY not set; skipping email send")
+async def send_email(
+    to: str,
+    subject: str,
+    html: str,
+    reply_to: Optional[str] = None,
+) -> Optional[str]:
+    """Send one email via Resend. Returns the provider id, or None on skip/failure."""
+    if not RESEND_API_KEY:
+        logger.warning("RESEND_API_KEY not set; skipping email send")
         return None
-    payload = {"to": [to], "subject": subject, "html": html, "from_name": EMAIL_FROM_NAME}
+
+    payload = {
+        "from": EMAIL_FROM or f"{EMAIL_FROM_NAME} <hello@leadtroopers.com>",
+        "to": [to],
+        "subject": subject,
+        "html": html,
+    }
     if reply_to:
-        payload["contact_email"] = reply_to
+        payload["reply_to"] = reply_to
+
     try:
         async with httpx.AsyncClient(timeout=30) as http:
             resp = await http.post(
-                f"{EMAIL_BASE_URL}/api/v1/email/send",
-                headers={"X-Email-Key": EMAIL_KEY},
+                RESEND_API_URL,
+                headers={
+                    "Authorization": f"Bearer {RESEND_API_KEY}",
+                    "Content-Type": "application/json",
+                },
                 json=payload,
             )
         resp.raise_for_status()
@@ -33,9 +49,13 @@ async def send_email(to: str, subject: str, html: str, reply_to: Optional[str] =
 
 def render_lead_notify(lead: Lead) -> str:
     rows = [
-        ("Name", lead.name), ("Email", lead.email), ("Phone", lead.phone),
-        ("Company", lead.company or "—"), ("Service", lead.service or "—"),
-        ("Budget", lead.budget or "—"), ("Source", lead.source),
+        ("Name", lead.name),
+        ("Email", lead.email),
+        ("Phone", lead.phone),
+        ("Company", lead.company or "—"),
+        ("Service", lead.service or "—"),
+        ("Budget", lead.budget or "—"),
+        ("Source", lead.source),
     ]
     row_html = "".join(
         f'<tr><td style="padding:12px;border-bottom:1px solid #eee"><b>{k}</b></td>'

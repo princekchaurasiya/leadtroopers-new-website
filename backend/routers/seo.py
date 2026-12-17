@@ -1,9 +1,7 @@
 """SEO endpoints: OG image auto-generation, sitemap.xml, rss.xml.
 
-These live under /api/ because the k8s ingress routes /api/* → backend.
-The static robots.txt (served by frontend at /robots.txt) points here.
+These live under /api/. The static robots.txt (frontend /robots.txt) points here.
 """
-import os
 import io
 import html
 from datetime import datetime, timezone
@@ -11,11 +9,10 @@ from email.utils import format_datetime
 from fastapi import APIRouter, HTTPException, Response
 from PIL import Image, ImageDraw, ImageFont
 
+from config import SITE_URL
 from db import db
 
 router = APIRouter()
-
-SITE_URL = os.environ.get("SITE_URL", "https://leadtroopers.com").rstrip("/")
 
 # Static route slugs → sitemap frequency & priority
 STATIC_ROUTES = [

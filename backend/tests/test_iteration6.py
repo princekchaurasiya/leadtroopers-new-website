@@ -15,7 +15,7 @@ import requests
 from xml.etree import ElementTree as ET
 
 BASE_URL = os.environ.get("REACT_APP_BACKEND_URL", "").rstrip("/")
-SITE_URL = "https://deploy-test-launch.emergent.host"  # from backend/.env SITE_URL
+SITE_URL = os.environ.get("SITE_URL", "https://leadtroopers.com").rstrip("/")
 
 if not BASE_URL:
     # Fallback for local pytest run without frontend env
@@ -56,7 +56,7 @@ class TestOgDefault:
         # PNG magic bytes
         assert r.content[:8] == b"\x89PNG\r\n\x1a\n"
         # Backend sets Cache-Control: public, max-age=604800 (verified directly at :8001)
-        # Emergent preview proxy overrides API caches to no-store; accept presence-only here.
+        # Some reverse proxies override API caches to no-store; assert header presence only.
         assert "cache-control" in {k.lower() for k in r.headers.keys()}
 
 

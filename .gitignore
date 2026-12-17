@@ -1,5 +1,9 @@
 # See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
 
+# Emergent / platform leftovers
+.emergent/
+.gitconfig
+
 # IDE and editors
 .idea/
 .vscode/
@@ -29,6 +33,12 @@ next-env.d.ts
 /build
 dist/
 dist
+frontend/build/
+
+# Shared-hosting secrets (never commit)
+hosting/api/config.local.php
+site/api/config.local.php
+deploy-pack/
 
 # Environment files (comprehensive coverage)
 
@@ -92,6 +102,7 @@ frontend/node_modules/.cache/default-development/11.pack
 frontend/node_modules/.cache/default-development/13.pack
 .env
 .env.*
+!.env.example
 *.env
 credentials.json
 *.key

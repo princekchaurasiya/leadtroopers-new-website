@@ -5,11 +5,11 @@ Build a multi-page premium lead-generation agency website for **Lead Troopers** 
 Full-stack digital marketing + web/app dev + SEO for B2B, SaaS, real estate, healthcare, e-commerce and local businesses.
 
 ## Tech Stack
-- **Frontend**: React (CRA), Tailwind, framer-motion, lenis, react-three/fiber v9 + three, react-fast-marquee, react-icons/si, lucide-react, sonner, marked, posthog-js
+- **Frontend**: React (CRA), Tailwind, framer-motion, lenis, react-three/fiber v9 + three, react-fast-marquee, react-icons/si, lucide-react, sonner, marked
 - **Backend**: FastAPI + MongoDB (motor)
 - **Auth**: JWT + bcrypt
-- **Email**: Emergent-managed Resend proxy
-- **Analytics**: PostHog (already injected via index.html)
+- **Email**: Resend API
+- **Analytics**: Optional (window.posthog capture helper; no vendor script bundled)
 
 ## Personas
 1. **Business Buyer** — visits home / services / case studies / blog, submits lead form

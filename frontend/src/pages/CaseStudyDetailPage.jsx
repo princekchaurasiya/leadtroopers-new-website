@@ -41,7 +41,7 @@ export default function CaseStudyDetailPage() {
       <Seo
         title={`${c.client}: ${c.headline} · Lead Troopers Case Study`}
         description={c.results || c.challenge || `${c.industry} case study — ${c.client}`}
-        image={`${process.env.REACT_APP_BACKEND_URL}/api/og/case/${c.slug}.png`}
+        image={c.hero_image || undefined}
         type="article"
         article={{ section: c.industry }}
       />

@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+
+# Keep private surfaces out of the index
+Disallow: /admin
+Disallow: /api/admin
+
+# Feeds & sitemap
+Sitemap: https://leadtroopers.com/api/sitemap.xml

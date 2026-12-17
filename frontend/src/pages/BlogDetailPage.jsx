@@ -55,7 +55,7 @@ export default function BlogDetailPage() {
       <Seo
         title={`${p.title} · Lead Troopers`}
         description={p.excerpt || p.title}
-        image={`${process.env.REACT_APP_BACKEND_URL}/api/og/blog/${p.slug}.png`}
+        image={p.cover_image || undefined}
         type="article"
         article={{ publishedTime: p.created_at, author: p.author, section: p.category }}
       />

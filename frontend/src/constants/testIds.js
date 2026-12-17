@@ -1,5 +1,5 @@
 export const HOME = {
-  emergentLink: "home-emergent-link",
+  root: "home-root",
 };
 
 export const NAV = {
@@ -49,4 +49,9 @@ export const ADMIN = {
 };
 
 export const WHATSAPP = { fab: "whatsapp-fab" };
-export const STICKY = { root: "sticky-mobile-cta", call: "sticky-cta-call", quote: "sticky-cta-quote" };
+
+export const STICKY = {
+  root: "sticky-mobile-cta",
+  call: "sticky-cta-call",
+  quote: "sticky-cta-quote",
+};

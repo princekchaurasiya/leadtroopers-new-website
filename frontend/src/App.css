@@ -1,50 +1,174 @@
-/* Lead Troopers – app level */
-.App { min-height: 100vh; }
+/* --------------------------------------------------------------------------
+   Lead Troopers — app-level layout, motion, and prose
+   -------------------------------------------------------------------------- */
 
+.App {
+  min-height: 100vh;
+}
+
+/* Pulse ring (WhatsApp / live indicators) */
 @keyframes lt-pulse-ring {
-  0% { transform: scale(1); opacity: .7; }
-  80% { transform: scale(1.8); opacity: 0; }
-  100% { transform: scale(1.8); opacity: 0; }
+  0% {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  80% {
+    transform: scale(1.8);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.8);
+    opacity: 0;
+  }
 }
-.pulse-ring { animation: lt-pulse-ring 2.2s ease-out infinite; }
 
+.pulse-ring {
+  animation: lt-pulse-ring 2.2s ease-out infinite;
+}
+
+/* Horizontal marquee track */
 @keyframes marquee-x {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
 }
-.marquee-track { animation: marquee-x 40s linear infinite; }
-.marquee-slow { animation-duration: 65s; }
-.marquee-fast { animation-duration: 25s; }
 
+.marquee-track {
+  animation: marquee-x 40s linear infinite;
+}
+
+.marquee-slow {
+  animation-duration: 65s;
+}
+
+.marquee-fast {
+  animation-duration: 25s;
+}
+
+/* Soft float */
 @keyframes float-y {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-8px); }
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
 }
-.floaty { animation: float-y 6s ease-in-out infinite; }
 
-@keyframes shimmer {
-  0% { background-position: -400px 0; }
-  100% { background-position: 400px 0; }
+.floaty {
+  animation: float-y 6s ease-in-out infinite;
 }
+
+/* Loading shimmer */
+@keyframes shimmer {
+  0% {
+    background-position: -400px 0;
+  }
+  100% {
+    background-position: 400px 0;
+  }
+}
+
 .shimmer {
-  background: linear-gradient(90deg, rgba(255,255,255,0.05), rgba(255,255,255,0.12), rgba(255,255,255,0.05));
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.05),
+    rgba(255, 255, 255, 0.12),
+    rgba(255, 255, 255, 0.05)
+  );
   background-size: 800px 100%;
   animation: shimmer 2.4s linear infinite;
 }
 
-.clip-diag { clip-path: polygon(0 0, 100% 0, 100% 92%, 0 100%); }
+/* Clip helpers */
+.clip-diag {
+  clip-path: polygon(0 0, 100% 0, 100% 92%, 0 100%);
+}
 
-.text-balance { text-wrap: balance; }
+.text-balance {
+  text-wrap: balance;
+}
 
-.prose-lt { color: rgba(255,255,255,0.85); line-height: 1.75; font-size: 1.05rem; }
-.prose-lt h2 { font-family: 'Cabinet Grotesk', 'Manrope', sans-serif; font-weight: 900; letter-spacing: -0.02em; font-size: 2rem; margin-top: 3rem; margin-bottom: 1rem; color: #F8F9FC; scroll-margin-top: 90px; }
-.prose-lt h3 { font-family: 'Cabinet Grotesk', 'Manrope', sans-serif; font-weight: 900; font-size: 1.35rem; margin-top: 2rem; margin-bottom: 0.75rem; color: #F8F9FC; }
-.prose-lt p { margin: 1.15rem 0; }
-.prose-lt ul, .prose-lt ol { padding-left: 1.4rem; margin: 1.15rem 0; }
-.prose-lt li { margin: 0.4rem 0; }
-.prose-lt strong { color: #F5A623; font-weight: 700; }
-.prose-lt a { color: #F5A623; text-decoration: underline; text-underline-offset: 3px; }
-.prose-lt a:hover { color: #FFB800; }
-.prose-lt code { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 0.85rem; background: rgba(255,255,255,0.08); padding: 0.15rem 0.4rem; border-radius: 4px; }
-.prose-lt blockquote { border-left: 3px solid #F5A623; padding-left: 1rem; color: rgba(255,255,255,0.75); font-style: italic; margin: 1.5rem 0; }
-.prose-lt hr { border-color: rgba(255,255,255,0.1); margin: 2rem 0; }
+/* --------------------------------------------------------------------------
+   Long-form blog / case prose
+   -------------------------------------------------------------------------- */
+
+.prose-lt {
+  color: rgba(255, 255, 255, 0.85);
+  line-height: 1.75;
+  font-size: 1.05rem;
+}
+
+.prose-lt h2 {
+  font-family: "Cabinet Grotesk", "Manrope", sans-serif;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  font-size: 2rem;
+  margin-top: 3rem;
+  margin-bottom: 1rem;
+  color: #f8f9fc;
+  scroll-margin-top: 90px;
+}
+
+.prose-lt h3 {
+  font-family: "Cabinet Grotesk", "Manrope", sans-serif;
+  font-weight: 900;
+  font-size: 1.35rem;
+  margin-top: 2rem;
+  margin-bottom: 0.75rem;
+  color: #f8f9fc;
+}
+
+.prose-lt p {
+  margin: 1.15rem 0;
+}
+
+.prose-lt ul,
+.prose-lt ol {
+  padding-left: 1.4rem;
+  margin: 1.15rem 0;
+}
+
+.prose-lt li {
+  margin: 0.4rem 0;
+}
+
+.prose-lt strong {
+  color: #f5a623;
+  font-weight: 700;
+}
+
+.prose-lt a {
+  color: #f5a623;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.prose-lt a:hover {
+  color: #ffb800;
+}
+
+.prose-lt code {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 0.85rem;
+  background: rgba(255, 255, 255, 0.08);
+  padding: 0.15rem 0.4rem;
+  border-radius: 4px;
+}
+
+.prose-lt blockquote {
+  border-left: 3px solid #f5a623;
+  padding-left: 1rem;
+  color: rgba(255, 255, 255, 0.75);
+  font-style: italic;
+  margin: 1.5rem 0;
+}
+
+.prose-lt hr {
+  border-color: rgba(255, 255, 255, 0.1);
+  margin: 2rem 0;
+}

@@ -208,7 +208,7 @@ class TestNewsletterSubscribe:
         unique = uuid.uuid4().hex[:8]
         email = f"test_news_{unique}@example.com"
 
-        before = _grep_backend_logs("integrations.emergentagent.com/api/v1/email/send", tail_lines=2000)
+        before = _grep_backend_logs("api.resend.com/emails", tail_lines=2000)
         before_count = len(before.splitlines()) if before else 0
 
         r = api_client.post(
@@ -225,7 +225,7 @@ class TestNewsletterSubscribe:
 
         # Wait for background email dispatch
         time.sleep(5)
-        after = _grep_backend_logs("integrations.emergentagent.com/api/v1/email/send", tail_lines=2000)
+        after = _grep_backend_logs("api.resend.com/emails", tail_lines=2000)
         after_count = len(after.splitlines()) if after else 0
         assert after_count > before_count, (
             f"Expected at least 1 outbound email POST after newsletter subscribe. "

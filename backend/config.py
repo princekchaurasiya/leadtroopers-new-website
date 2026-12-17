@@ -6,9 +6,13 @@ from dotenv import load_dotenv
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / ".env")
 
-# Email (Emergent-managed Resend proxy)
-EMAIL_BASE_URL = "https://integrations.emergentagent.com"
-EMAIL_KEY = os.environ.get("EMERGENT_EMAIL_KEY", "")
+# Public site
+SITE_URL = os.environ.get("SITE_URL", "https://leadtroopers.com").rstrip("/")
+
+# Email (Resend API — https://resend.com/docs/api-reference/emails/send-email)
+RESEND_API_URL = os.environ.get("RESEND_API_URL", "https://api.resend.com/emails")
+RESEND_API_KEY = os.environ.get("RESEND_API_KEY", "")
+EMAIL_FROM = os.environ.get("EMAIL_FROM", "Lead Troopers <hello@leadtroopers.com>")
 EMAIL_FROM_NAME = os.environ.get("EMAIL_FROM_NAME", "Lead Troopers")
 LEAD_NOTIFY_TO = os.environ.get("LEAD_NOTIFY_TO", "admin@leadtroopers.com")
 

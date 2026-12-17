@@ -1,6 +1,6 @@
 """
 Iteration 4 tests:
-  1) Resend email wiring on POST /api/leads (via Emergent-managed proxy) — BackgroundTasks.
+  1) Resend email wiring on POST /api/leads — BackgroundTasks.
   2) Case studies MongoDB migration + admin CRUD + public endpoints.
 
 Rate limit note: /api/leads is 5 per 10min per IP; we use unique X-Forwarded-For headers.
@@ -66,7 +66,7 @@ def _grep_recent_backend_logs(pattern: str, tail_lines: int = 300) -> str:
 # ---------- Feature 1: Resend email wiring ----------
 class TestLeadEmailWiring:
     def test_lead_response_fast_and_emails_backgrounded(self, api_client):
-        """POST /api/leads returns 200 in <2s and backend logs show 2 email sends to Emergent proxy."""
+        """POST /api/leads returns 200 quickly and backend logs show 2 email sends to Resend."""
         # unique IP to avoid rate limiting
         ip = f"10.20.{uuid.uuid4().int % 250}.{uuid.uuid4().int % 250}"
         unique = uuid.uuid4().hex[:8]
@@ -100,24 +100,23 @@ class TestLeadEmailWiring:
         # Wait a bit for background tasks to fire the outbound HTTP calls
         time.sleep(5)
 
-        # Look in backend logs for outbound email calls to the Emergent proxy.
-        # httpx logs at INFO level: "HTTP Request: POST https://integrations.emergentagent.com/api/v1/email/send \"HTTP/1.1 XXX\""
-        matches = _grep_recent_backend_logs("integrations.emergentagent.com/api/v1/email/send", tail_lines=1000)
-        # There must be at least 2 successful sends after our POST (very recent). We can't perfectly window this,
-        # but we can require >=2 matches present in recent logs.
+        # Look in backend logs for outbound email calls to Resend.
+        # httpx logs at INFO level: "HTTP Request: POST https://api.resend.com/emails \"HTTP/1.1 XXX\""
+        matches = _grep_recent_backend_logs("api.resend.com/emails", tail_lines=1000)
         assert matches, (
-            "Expected outbound email calls to https://integrations.emergentagent.com/api/v1/email/send in backend logs, none found.\n"
-            "This means the Resend email wiring on /api/leads is broken."
+            "Expected outbound email calls to https://api.resend.com/emails in backend logs, none found.\n"
+            "This means the Resend email wiring on /api/leads is broken (is RESEND_API_KEY set?)."
         )
-        # Count number of send POSTs — we want at least 2 (admin notify + auto-reply)
-        # But logs are shared across tests, so require at least 2 total to be safe.
-        num = len([m for m in matches.splitlines() if "POST" in m and "email/send" in m])
+        num = len([m for m in matches.splitlines() if "POST" in m and "api.resend.com/emails" in m])
         assert num >= 2, (
             f"Expected at least 2 outbound email POSTs (admin+lead), found {num}.\nSample:\n{matches[:1000]}"
         )
-        # Also assert 202-ish success is being returned by the proxy (httpx logs status). If any 401/403/500 appears it's a red flag.
-        bad = [l for l in matches.splitlines() if any(s in l for s in [" 401 ", " 403 ", " 500 ", " 400 ", "\"401\"", "\"403\"", "\"500\"", "\"400\""])]
-        assert not bad, f"Email proxy returned error(s):\n" + "\n".join(bad)
+        bad = [
+            line
+            for line in matches.splitlines()
+            if any(s in line for s in [" 401 ", " 403 ", " 500 ", " 400 ", '"401"', '"403"', '"500"', '"400"'])
+        ]
+        assert not bad, "Resend returned error(s):\n" + "\n".join(bad)
 
     def test_honeypot_does_not_send_emails(self, api_client):
         """Lead with 'website' field populated returns 200 but does NOT trigger any email send."""
@@ -125,7 +124,7 @@ class TestLeadEmailWiring:
         unique = uuid.uuid4().hex[:8]
 
         # snapshot email log count before
-        before = _grep_recent_backend_logs("integrations.emergentagent.com/api/v1/email/send", tail_lines=2000)
+        before = _grep_recent_backend_logs("api.resend.com/emails", tail_lines=2000)
         before_count = len(before.splitlines()) if before else 0
 
         payload = {
@@ -143,7 +142,7 @@ class TestLeadEmailWiring:
         # allow any potential background to run
         time.sleep(4)
 
-        after = _grep_recent_backend_logs("integrations.emergentagent.com/api/v1/email/send", tail_lines=2000)
+        after = _grep_recent_backend_logs("api.resend.com/emails", tail_lines=2000)
         after_count = len(after.splitlines()) if after else 0
 
         # No new email calls should have been made for this honeypot lead
