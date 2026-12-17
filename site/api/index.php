@@ -10,12 +10,6 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'OPTIONS') {
     exit;
 }
 
-try {
-    lt_ensure_tables();
-} catch (Throwable $e) {
-    lt_error(500, 'Database not configured. Create MySQL DB and copy config.local.php.');
-}
-
 $path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
 // Support both /api/... and direct /... when rewrite lands here
 if (str_starts_with($path, '/api')) {
@@ -29,7 +23,21 @@ $method = strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET');
 
 try {
     if ($method === 'GET' && ($path === '/' || $path === '')) {
-        lt_json(200, ['ok' => true, 'service' => 'Lead Troopers shared-hosting API']);
+        lt_json(200, [
+            'ok' => true,
+            'service' => 'Lead Troopers shared-hosting API',
+            'php' => PHP_VERSION,
+        ]);
+    }
+
+    // Only leads / newsletter / admin-leads need MySQL. Blog + case studies are JSON files.
+    $needsDb = (bool) preg_match('#^/(leads|newsletter|admin/leads)(/|$)#', $path);
+    if ($needsDb) {
+        try {
+            lt_ensure_tables();
+        } catch (Throwable $e) {
+            lt_error(500, 'Database not configured. Create MySQL DB and copy api/config.local.php.');
+        }
     }
 
     // ---- Public: leads ----

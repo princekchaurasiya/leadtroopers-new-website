@@ -1,12 +1,18 @@
 # Shared hosting (Apache / LiteSpeed) — React SPA + PHP /api
 
+DirectoryIndex index.html index.php
 Options -MultiViews
 RewriteEngine On
+RewriteBase /
 
-# Route API to PHP front controller
-RewriteRule ^api(?:/|$) api/index.php [L,QSA]
+# Let real API PHP files run
+RewriteRule ^api/index\.php$ - [L]
+RewriteRule ^api/ping\.php$ - [L]
 
-# Keep real files and directories (build assets, api folder, etc.)
+# Route /api and /api/* to PHP front controller
+RewriteRule ^api(?:/(.*))?$ api/index.php [L,QSA]
+
+# Keep other real files and directories
 RewriteCond %{REQUEST_FILENAME} -f [OR]
 RewriteCond %{REQUEST_FILENAME} -d
 RewriteRule ^ - [L]
