@@ -1,7 +1,7 @@
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Menu, X, Radio, ChevronDown } from "lucide-react";
+import { Menu, X, ChevronDown } from "lucide-react";
 import { NAV } from "@/constants/testIds";
 import { SERVICES } from "@/data/services";
 
@@ -36,13 +36,12 @@ export default function Navbar() {
       }`}
     >
       <div className="mx-auto max-w-[1400px] px-6 lg:px-10 h-[72px] flex items-center justify-between">
-        <Link to="/" data-testid={NAV.logo} className="flex items-center gap-2 group">
-          <span className="relative flex h-8 w-8 items-center justify-center rounded-md bg-[#F5A623] text-[#0A1628]">
-            <Radio className="h-4 w-4" strokeWidth={2.5} />
-          </span>
-          <span className="font-display text-[1.15rem] font-black tracking-tight">
-            Lead <span className="text-[#F5A623]">Troopers</span>
-          </span>
+        <Link to="/" data-testid={NAV.logo} className="flex items-center shrink-0 group">
+          <img
+            src={`${process.env.PUBLIC_URL || ""}/logo.png`}
+            alt="LeadTroopers — Your Mission. Our Leads."
+            className="h-10 sm:h-11 w-auto object-contain transition-transform duration-200 group-hover:scale-[1.02]"
+          />
         </Link>
 
         <nav className="hidden lg:flex items-center gap-7">

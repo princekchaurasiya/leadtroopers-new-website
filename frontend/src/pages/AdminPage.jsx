@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { adminLogin, fetchLeads, fetchStats, deleteLead, fetchAdminPosts, createPost, updatePost, deletePost, fetchAdminCaseStudies, createCaseStudy, updateCaseStudy, deleteCaseStudy, api } from "@/lib/api";
 import { ADMIN } from "@/constants/testIds";
 import { Toaster, toast } from "sonner";
-import { Search, Download, LogOut, Trash2, Radio, Plus, Edit2, FileText, Users, Briefcase } from "lucide-react";
+import { Search, Download, LogOut, Trash2, Plus, Edit2, FileText, Users, Briefcase } from "lucide-react";
 
 function Login({ onLogin }) {
   const [email, setEmail] = useState("admin@leadtroopers.com");
@@ -21,7 +21,7 @@ function Login({ onLogin }) {
   return (
     <div className="min-h-screen flex items-center justify-center px-6">
       <form data-testid={ADMIN.loginForm} onSubmit={submit} className="w-full max-w-md glass-strong rounded-2xl p-8">
-        <div className="flex items-center gap-2 mb-2"><span className="h-8 w-8 rounded-md bg-[#F5A623] text-[#0A1628] flex items-center justify-center"><Radio className="h-4 w-4" /></span><div className="font-display text-xl font-black">Lead Troopers · Command</div></div>
+        <div className="flex items-center gap-2.5 mb-2"><img src={`${process.env.PUBLIC_URL || ""}/logo-mark.png`} alt="LeadTroopers" className="h-9 w-9 object-contain shrink-0" /><div className="font-display text-xl font-black">Lead Troopers · Command</div></div>
         <div className="font-mono-accent text-white/50">Restricted Access</div>
         <label className="block mt-6"><span className="font-mono-accent text-white/60">Email</span>
           <input data-testid={ADMIN.loginEmail} type="email" value={email} onChange={(e) => setEmail(e.target.value)} className="mt-2 w-full rounded-lg bg-[#0A1628] border border-white/15 focus:border-[#F5A623] focus:outline-none px-4 py-3 text-white" />
@@ -386,7 +386,7 @@ function Dashboard({ onLogout }) {
       <header className="border-b border-white/10 bg-[#0A1628]/80 backdrop-blur-xl sticky top-0 z-10">
         <div className="mx-auto max-w-[1500px] px-6 h-16 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <span className="h-8 w-8 rounded-md bg-[#F5A623] text-[#0A1628] flex items-center justify-center"><Radio className="h-4 w-4" /></span>
+            <img src={`${process.env.PUBLIC_URL || ""}/logo-mark.png`} alt="LeadTroopers" className="h-9 w-9 object-contain shrink-0" />
             <div>
               <div className="font-display font-black">Lead Troopers · Command</div>
               <div className="font-mono-accent text-white/50 text-[10px]">Deck v3 · Leads + Journal + Cases</div>

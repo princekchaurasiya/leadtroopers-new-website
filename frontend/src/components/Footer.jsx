@@ -7,9 +7,13 @@ export default function Footer() {
     <footer className="relative mt-24 border-t border-white/10 bg-[#0A1628]">
       <div className="mx-auto max-w-[1400px] px-6 lg:px-10 py-16 grid grid-cols-1 md:grid-cols-4 gap-10">
         <div className="md:col-span-1">
-          <div className="font-display text-2xl font-black">
-            Lead <span className="text-[#F5A623]">Troopers</span>
-          </div>
+          <Link to="/" className="inline-block">
+            <img
+              src={`${process.env.PUBLIC_URL || ""}/logo.png`}
+              alt="LeadTroopers — Your Mission. Our Leads."
+              className="h-12 w-auto object-contain"
+            />
+          </Link>
           <p className="mt-3 text-sm text-white/60 leading-relaxed">
             A lead generation command center. Precision-targeted campaigns for B2B companies that demand results.
           </p>
