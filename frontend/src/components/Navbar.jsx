@@ -35,16 +35,16 @@ export default function Navbar() {
         scrolled ? "backdrop-blur-xl bg-[#0A1628]/80 border-b border-white/10" : "bg-transparent border-b border-transparent"
       }`}
     >
-      <div className="mx-auto max-w-[1400px] px-6 lg:px-10 h-[72px] flex items-center justify-between">
+      <div className="mx-auto max-w-[1400px] px-6 lg:px-10 h-[76px] lg:h-[88px] flex items-center justify-between gap-4">
         <Link to="/" data-testid={NAV.logo} className="flex items-center shrink-0 group">
           <img
             src={`${process.env.PUBLIC_URL || ""}/logo.png`}
             alt="LeadTroopers — Your Mission. Our Leads."
-            className="h-10 sm:h-11 w-auto object-contain transition-transform duration-200 group-hover:scale-[1.02]"
+            className="h-12 sm:h-14 lg:h-[62px] xl:h-[68px] w-auto object-contain transition-transform duration-200 group-hover:scale-[1.02]"
           />
         </Link>
 
-        <nav className="hidden lg:flex items-center gap-7">
+        <nav className="hidden lg:flex items-center gap-5 xl:gap-7">
           <NavLink to="/" data-testid={NAV.linkHome} end className={({ isActive }) => `hover-line text-sm font-medium ${isActive ? "text-[#F5A623]" : "text-white/80 hover:text-white"}`}>Home</NavLink>
           <NavLink to="/about" data-testid={NAV.linkAbout} className={({ isActive }) => `hover-line text-sm font-medium ${isActive ? "text-[#F5A623]" : "text-white/80 hover:text-white"}`}>About</NavLink>
 

@@ -11,7 +11,7 @@ export default function Footer() {
             <img
               src={`${process.env.PUBLIC_URL || ""}/logo.png`}
               alt="LeadTroopers — Your Mission. Our Leads."
-              className="h-12 w-auto object-contain"
+              className="h-16 sm:h-[68px] w-auto max-w-full object-contain"
             />
           </Link>
           <p className="mt-3 text-sm text-white/60 leading-relaxed">
